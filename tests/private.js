@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { pair } from "./pair.js";
-const origin = "https://localhost:18443";
+const origin = process.env.TIZNAL_TEST_ORIGIN || "https://localhost:18443";
 const httpCredentials = {
   username: "tiznal",
   password: readFileSync(0, "utf8").trim(),

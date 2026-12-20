@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.1
+
+- Deploy Caddy and Tiznal in a Podman pod with a custom HTTPS origin and persistent certificate state.
+- Configure internal certificates or Let's Encrypt HTTP-01. Limit failed logins and optionally close chain creation.
+- Retain direct TLS and loopback workflows.
+
 ## v0.7.0
 
 - Transfer encrypted changes between managed profiles and recover from a checkpoint after missed updates.

@@ -13,7 +13,13 @@ export default [
     languageOptions: { globals: globals.serviceworker, sourceType: "script" },
   },
   {
-    files: ["server.js", "relay.js", "tests/**/*.js", "eslint.config.js"],
+    files: [
+      "server.js",
+      "gateway.js",
+      "relay.js",
+      "tests/**/*.js",
+      "eslint.config.js",
+    ],
     languageOptions: { globals: globals.nodeBuiltin },
   },
 ];

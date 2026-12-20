@@ -31,3 +31,16 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
       - run: sudo bash deploy/test.sh ${{ matrix.engine }}
+  domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
+      - run: bash deploy/podman/test-ci.sh
+      - if: failure()
+        run: sudo podman logs tiznal-app && sudo podman logs tiznal-edge
