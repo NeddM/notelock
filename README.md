@@ -64,7 +64,9 @@ Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide t
 
 ## How sync works
 
-Each editing session tracks observed revisions with a version vector. Concurrent edits survive as separate versions. A deletion only replaces revisions the deleting profile has seen. The server checks the previous revision before accepting a write and keeps one encrypted snapshot per chain in the data directory. Clients retry after conflicting writes.
+Each editing session tracks observed revisions with a version vector. Concurrent edits survive as separate versions. A deletion only replaces revisions the deleting profile has seen. The server checks the previous revision before accepting a write and keeps an encrypted checkpoint and up to 32 encrypted changes per managed chain. Legacy chains still transfer full snapshots. Clients retry after conflicting writes.
+
+Update the server and reload every paired profile before editing. A 0.6 client cannot read a managed chain with pending incremental changes. Managed updates support up to 4,800,000 bytes of serialized collection data. See [transfer measurements and recovery](docs/incremental.md).
 
 The entire collection travels on each fetch. Keep test collections below 4 MB and watch browser storage quotas. Export important work separately. Sync is not a backup.
 

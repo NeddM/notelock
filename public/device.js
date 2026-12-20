@@ -103,25 +103,82 @@ export async function claim(code) {
   return profile;
 }
 export async function approve(profile, guest) {
-  const current = await call(profile, "read");
-  const raw = await unwrap(profile, current.envelope);
+  const { rev, raw } = await pull(profile);
   await call(profile, "approve", {
     target: guest.id,
     publicKey: guest.publicKey,
-    rev: current.rev,
+    rev,
     envelope: await wrap(guest, raw),
   });
 }
+
+// Keep one confirmed remote revision in memory. A reload starts from a checkpoint.
+let cache;
+async function pull(profile) {
+  const prior =
+    cache?.token === profile.token && cache.group === profile.group
+      ? cache
+      : null;
+  const response = await call(profile, "pull", { rev: prior?.rev });
+  let raw = prior?.raw,
+    snapshot = prior?.snapshot;
+  if (response.body) {
+    raw = await unwrap(profile, response.envelope);
+    snapshot = await open(raw, response.body);
+  }
+  for (const entry of response.patches || []) {
+    const patch = await open(raw, entry.body);
+    if (patch.base !== entry.base) throw Error("Invalid patch base");
+    const removed = new Set(patch.removed);
+    snapshot = {
+      clock: patch.clock,
+      notes: [
+        ...patch.added,
+        ...snapshot.notes.filter((n) => !removed.has(n.id)),
+      ],
+    };
+  }
+  cache = {
+    token: profile.token,
+    group: profile.group,
+    rev: response.rev,
+    budget: response.budget,
+    raw,
+    snapshot,
+  };
+  return cache;
+}
 export async function managed(profile) {
-  const current = await call(profile, "read");
-  const raw = await unwrap(profile, current.envelope);
+  const current = await pull(profile);
+  const { raw, rev, snapshot: other, budget } = current;
   return {
-    other: await open(raw, current.body),
-    push: async (snapshot) =>
-      call(profile, "write", {
-        rev: current.rev,
-        body: await seal(raw, snapshot),
-      }),
+    other,
+    push: async (snapshot) => {
+      const next = JSON.parse(snapshot);
+      let body;
+      if (new TextEncoder().encode(snapshot).length > 4800000)
+        throw Object.assign(Error("Collection too large for sync"), {
+          status: 413,
+        });
+      if (budget) {
+        const before = new Set(other.notes.map((n) => n.id));
+        const after = new Set(next.notes.map((n) => n.id));
+        const patch = JSON.stringify({
+          base: rev,
+          clock: next.clock,
+          removed: [...before].filter((id) => !after.has(id)),
+          added: next.notes.filter((n) => !before.has(n.id)),
+        });
+        if (patch.length < snapshot.length) body = await seal(raw, patch);
+      }
+      const incremental = body && body.length <= budget;
+      const result = await call(profile, incremental ? "patch" : "write", {
+        rev,
+        body: incremental ? body : await seal(raw, snapshot),
+      });
+      if (cache === current)
+        cache = { ...current, rev: result.rev, snapshot: next };
+    },
   };
 }
 
@@ -130,13 +187,10 @@ export async function managed(profile) {
 export async function rotate(profile, target = null) {
   const [group, current] = await Promise.all([
     call(profile, "list"),
-    call(profile, "read"),
+    pull(profile),
   ]);
   if (group.rev !== current.rev) throw Error("Chain changed. Retry rotation.");
-  const snapshot = await open(
-    await unwrap(profile, current.envelope),
-    current.body,
-  );
+  const { snapshot } = current;
   const raw = freshKey();
   const envelopes = {};
   for (const member of group.members)
