@@ -29,6 +29,16 @@ export function references(text) {
   return [...titles.values()];
 }
 
+// Keep unchanged documents out of the parser while typing in live preview.
+const linkCache = new WeakMap();
+function linksFor(note) {
+  const cached = linkCache.get(note);
+  if (cached?.text === note.text) return cached.links;
+  const links = references(note.text);
+  linkCache.set(note, { text: note.text, links });
+  return links;
+}
+
 export function connections(notes, current) {
   const targets = new Map();
   for (const note of notes) {
@@ -37,7 +47,7 @@ export function connections(notes, current) {
     targets.get(k).push(note);
   }
   const lookup = (title) => targets.get(key(title)) ?? [];
-  const outgoing = (current ? references(current.text) : []).map((title) => ({
+  const outgoing = (current ? linksFor(current) : []).map((title) => ({
     title,
     notes: lookup(title),
   }));
@@ -46,9 +56,7 @@ export function connections(notes, current) {
       ? notes.filter(
           (note) =>
             note !== current &&
-            references(note.text).some(
-              (title) => key(title) === key(current.title),
-            ),
+            linksFor(note).some((title) => key(title) === key(current.title)),
         )
       : [];
   return { outgoing, incoming, lookup };

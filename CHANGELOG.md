@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0
+
+- Organize notes with nested folders, tags, favorites and pins. Include note metadata in ZIP backups.
+- Navigate wiki links and backlinks. Review duplicate titles before opening a note.
+- Enable an optional live Markdown preview with table and code rendering.
+
+Update every paired profile before editing organized notes. Older editors can omit the new fields.
+
 ## v0.4.0
 
 - Migrate the current collection to IndexedDB while retaining the legacy snapshot.

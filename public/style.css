@@ -542,9 +542,102 @@ button[aria-pressed="true"] svg {
     max-width: 65%;
   }
 }
-#links{border-top:1px solid var(--line);padding:10px 24px;font-size:13px;color:var(--dim);max-height:23vh;overflow:auto}
-#links summary{cursor:pointer}
-#links div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-#links p{width:100%;margin:0}
-#links button{max-width:100%;overflow-wrap:anywhere;background:var(--soft);color:var(--accent)}
-article button {display:inline;color:var(--accent);font:inherit;text-decoration:underline;padding:0}
+#links {
+  border-top: 1px solid var(--line);
+  padding: 10px 24px;
+  font-size: 13px;
+  color: var(--dim);
+  max-height: 23vh;
+  overflow: auto;
+}
+#links summary {
+  cursor: pointer;
+}
+#links div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#links p {
+  width: 100%;
+  margin: 0;
+}
+#links button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  color: var(--accent);
+}
+article button {
+  display: inline;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+#workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+#workspace > * {
+  min-width: 0;
+  min-height: 0;
+}
+#paper.split {
+  width: 93%;
+  max-width: 1450px;
+}
+.split #workspace {
+  gap: 20px;
+}
+.split article {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+#live {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+#live[aria-pressed="true"] {
+  background: var(--active);
+  color: var(--accent);
+}
+article table {
+  border-collapse: collapse;
+  min-width: 60%;
+}
+article td,
+article th {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+article th {
+  background: var(--soft);
+}
+@media (max-width: 980px) {
+  .split #workspace {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .split article {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  #paper {
+    margin-top: 12px;
+  }
+  footer {
+    padding: 0 10px;
+    gap: 4px;
+  }
+}
+@media (max-width: 500px) {
+  footer span:first-child {
+    display: none;
+  }
+}

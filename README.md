@@ -41,6 +41,8 @@ Subfolders become part of the title, as in *Work / Guide*. Identical title and t
 
 ## Writing
 
+Choose **Live preview** in the footer to render Markdown while you type. Source and preview sit side by side on wide screens and stack on small screens. Toggle it off for plain text or use **Preview** to read the rendered note alone. The live setting stays in this browser. Tables, fenced code and wiki links work offline. Raw HTML is sanitized in the preview.
+
 Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Preview** to render Markdown. The download button exports the current note as a .md file.
 
 | Action | Shortcut | Focus requirement |

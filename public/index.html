@@ -132,15 +132,23 @@
             data-icon="link"
           ></button>
         </div>
-        <textarea
-          placeholder="Start writing in Markdown…"
-          aria-label="Content"
-        ></textarea>
-        <article hidden></article>
+        <div id="workspace">
+          <textarea
+            placeholder="Start writing in Markdown…"
+            aria-label="Content"
+          ></textarea>
+          <article aria-label="Rendered Markdown" tabindex="0" hidden></article>
+        </div>
       </div>
-      <details id="links" hidden><summary></summary><div></div></details>
+      <details id="links" hidden>
+        <summary></summary>
+        <div></div>
+      </details>
       <footer>
-        <span data-icon="file">Markdown</span><span id="stats"></span>
+        <span data-icon="file">Markdown</span
+        ><button id="live" aria-pressed="false" title="Toggle live preview">
+          Live preview</button
+        ><span id="stats"></span>
       </footer>
     </main>
     <dialog>

@@ -180,16 +180,44 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       }
     };
   };
+  let live = localStorage.livePreview === "on";
+  $("#live").onclick = () => {
+    live = preview || !live;
+    localStorage.livePreview = live ? "on" : "off";
+    if (preview) $("#mode").click();
+    else render(false);
+    body.focus();
+  };
   function render(reset = true) {
+    $("#live").setAttribute("aria-pressed", String(live && !preview));
+    $("#paper").classList.toggle("split", live && !preview);
+    $("article").hidden = !(live || preview);
+
     const note = current();
     if (reset) {
       title.value = note?.title || "";
       body.value = note?.text || "";
     }
-    if (preview)
+    if (preview || live)
       $("article").innerHTML = purify.sanitize(marked.parse(body.value), {
         USE_PROFILES: { html: true },
-        FORBID_TAGS: ["img", "style", "form", "input", "video", "audio"],
+        FORBID_TAGS: [
+          "img",
+          "style",
+          "form",
+          "input",
+          "video",
+          "audio",
+          "button",
+          "textarea",
+          "select",
+          "iframe",
+          "object",
+          "embed",
+          "source",
+          "picture",
+          "track",
+        ],
         FORBID_ATTR: ["style", "id", "name"],
       });
     showLinks(
@@ -203,7 +231,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         body.scrollTop = $("article").scrollTop = 0;
         title.focus();
       },
-      preview ? $("article") : null,
+      preview || live ? $("article") : null,
     );
     const index = catalog(state.db.notes);
     options(folder, index.paths.keys(), "All folders");
@@ -522,7 +550,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   $("#mode").onclick = () => {
     preview = !preview;
     body.hidden = $("#tools").hidden = preview;
-    $("article").hidden = !preview;
+
     $("#mode").setAttribute("aria-label", preview ? "Edit" : "Preview");
     $("#mode span").textContent = preview ? "Edit" : "Preview";
     render(false);
