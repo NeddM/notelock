@@ -149,3 +149,5 @@ server.listen(port, host, () =>
     "Tiznal " + (remote ? "https" : "http") + "://" + host + ":" + port,
   ),
 );
+
+process.on("SIGTERM", () => server.close());

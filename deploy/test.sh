@@ -16,8 +16,17 @@ auth="tiznal:$(cat "$tmp/password")"
 chgrp -R 1000 "$tmp"
 chmod 750 "$tmp"
 chmod 640 "$tmp"/*
+ready() {
+  for attempt in {1..20}; do
+    if curl --cacert "$tmp/cert.pem" -sf -u "$auth" "$url/" -o /dev/null; then return 0; fi
+    sleep 1
+  done
+  "$engine" logs "$name"
+  return 1
+}
 start() {
   "$engine" run -d --name "$name" -p 127.0.0.1:18443:4173 -v "$1:/data" -v "$tmp:/run/tiznal:ro" localhost/tiznal:test
+  ready
 }
 request() {
   curl --cacert "$tmp/cert.pem" --retry 8 --retry-connrefused --retry-delay 1 -sS "$@"
@@ -37,6 +46,7 @@ post() {
 }
 post "\"action\":\"create\",\"member\":{\"id\":\"$actor\",\"publicKey\":\"$(cat "$tmp/pub")\"},\"envelope\":\"$packet\",\"body\":\"$packet\"" | grep -q rev
 "$engine" restart "$name"
+ready
 post '"action":"pull"' | grep -Fq "$packet"
 "$engine" stop "$name"
 "$engine" rm "$name"
