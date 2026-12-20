@@ -4,7 +4,7 @@ Only the latest alpha receives fixes. This prototype has not been independently 
 
 ## Report privately
 
-[Open a private security advisory](https://github.com/NeddM/notelock/security/advisories/new). Include the version, browser, impact and reproduction steps using synthetic data. Never include a real pairing code, notes, browser storage or server snapshots. Avoid public issues for suspected vulnerabilities.
+[Open a private security advisory](https://github.com/NeddM/tiznal/security/advisories/new). Include the version, browser, impact and reproduction steps using synthetic data. Never include a real pairing code, notes, browser storage or server snapshots. Avoid public issues for suspected vulnerabilities.
 
 ## Trust boundaries
 

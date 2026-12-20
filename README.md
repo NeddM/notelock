@@ -1,8 +1,8 @@
-# NoteLock
+# Tiznal
 
-[![Tests](https://github.com/NeddM/notelock/actions/workflows/tests.yml/badge.svg)](https://github.com/NeddM/notelock/actions/workflows/tests.yml) · [Español](docs/README.es.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
+[![Tests](https://github.com/NeddM/tiznal/actions/workflows/tests.yml/badge.svg)](https://github.com/NeddM/tiznal/actions/workflows/tests.yml) · [Español](docs/README.es.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
-Write Markdown offline and sync changes between browser profiles without creating an account. NoteLock saves edits in the browser and encrypts the collection before sending it to the local Node server. The interface is currently in Spanish.
+Write Markdown offline and sync changes between browser profiles without creating an account. Tiznal saves edits in the browser and encrypts the collection before sending it to the local Node server. The interface is currently in Spanish.
 
 **Experimental alpha.** Use sample notes while testing. Notes and the permanent sync code are stored in plaintext in your browser. Keep the server on loopback. Read the [security limitations](SECURITY.md) before pairing browsers.
 
@@ -13,8 +13,8 @@ Write Markdown offline and sync changes between browser profiles without creatin
 Install Node.js 22 and Git, then run
 
 ```sh
-git clone https://github.com/NeddM/notelock.git
-cd notelock
+git clone https://github.com/NeddM/tiznal.git
+cd tiznal
 npm ci
 npm start
 ```
@@ -39,6 +39,6 @@ Each editing session tracks observed revisions with a version vector. Concurrent
 
 The entire collection travels on each fetch. Keep test collections below 4 MB and watch browser storage quotas. Export important work separately. Sync is not a backup.
 
-The [SpiderNotes sync guarantees](https://github.com/MastMind/SpiderNotes/blob/main/SYNC_GUARANTEES.md) inspired the conflict handling. NoteLock uses an independent implementation with a local server.
+The [SpiderNotes sync guarantees](https://github.com/MastMind/SpiderNotes/blob/main/SYNC_GUARANTEES.md) inspired the conflict handling. Tiznal uses an independent implementation with a local server.
 
 [Contribute](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)

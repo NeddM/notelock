@@ -1,4 +1,4 @@
-# NoteLock
+# Tiznal
 
 Editor Markdown local-first para navegador. Node 22. Desde esta carpeta ejecuta `npm ci` y `npm start`. Abre http://127.0.0.1:4173/ siempre con la misma dirección. No hay cuentas ni servicios externos.
 

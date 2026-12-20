@@ -1,4 +1,4 @@
-# Contributing to NoteLock
+# Contributing to Tiznal
 
 Follow the [setup guide](README.md#run-locally) in your fork. Start a branch from main. Discuss changes to the sync protocol or storage format in an issue before implementation.
 

@@ -1,6 +1,6 @@
 # Community guidelines
 
-Everyone is welcome to participate in NoteLock. Explain disagreements with examples, credit contributors and give newcomers room to learn. Keep feedback focused on the work.
+Everyone is welcome to participate in Tiznal. Explain disagreements with examples, credit contributors and give newcomers room to learn. Keep feedback focused on the work.
 
 Harassment, discriminatory remarks, threats, unwanted contact and sharing private information without permission are unacceptable across project spaces.
 

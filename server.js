@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 const dir = process.env.DATA_DIR || "data";
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const files = {
+  "/tiznal.svg": "public/tiznal.svg",
   "/": "public/index.html",
   "/style.css": "public/style.css",
   "/app.js": "public/app.js",
@@ -32,9 +33,11 @@ http
           "Content-Type",
           path === "/"
             ? "text/html; charset=utf-8"
-            : path.endsWith(".css")
-              ? "text/css"
-              : "text/javascript",
+            : path.endsWith(".svg")
+              ? "image/svg+xml"
+              : path.endsWith(".css")
+                ? "text/css"
+                : "text/javascript",
         );
         return end(200, fs.readFileSync(files[path]));
       }
@@ -66,5 +69,5 @@ http
     }
   })
   .listen(Number(process.env.PORT || 4173), "127.0.0.1", () =>
-    console.log("NoteLock http://127.0.0.1:" + (process.env.PORT || 4173)),
+    console.log("Tiznal http://127.0.0.1:" + (process.env.PORT || 4173)),
   );
