@@ -8,6 +8,7 @@ const files = {
   "/": "public/index.html",
   "/style.css": "public/style.css",
   "/app.js": "public/app.js",
+  "/controller.js": "public/controller.js",
   "/import.js": "public/import.js",
   "/icons.js": "public/icons.js",
   "/sync.js": "public/sync.js",
