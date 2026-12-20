@@ -1,0 +1,16 @@
+{
+ admin off
+ auto_https disable_redirects
+}
+https://{$TIZNAL_DOMAIN} {
+ tls {
+  issuer acme {
+   dir https://acme-v02.api.letsencrypt.org/directory
+   disable_tlsalpn_challenge
+  }
+ }
+ reverse_proxy 127.0.0.1:4173 {
+  header_up Host {http.request.hostport}
+  header_up X-Tiznal-Client {http.request.remote.host}
+ }
+}

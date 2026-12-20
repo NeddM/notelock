@@ -1,6 +1,6 @@
 # Tiznal roadmap
 
-The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.7.0) supports offline Markdown editing and encrypted sync between browser profiles. New chains support approved invitations and device revocation. Local encryption is opt-in. See [security limitations](SECURITY.md).
+The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.7.1) supports offline Markdown editing and encrypted sync between browser profiles. New chains support approved invitations and device revocation. Local encryption is opt-in. See [security limitations](SECURITY.md).
 
 ## Start here
 
@@ -67,6 +67,10 @@ Prove authenticated incremental sync on a private deployment under intermittent 
 
 - [#57 Validate two physical devices](https://github.com/NeddM/tiznal/issues/57)
 - [#58 Specify standalone Relay compatibility](https://github.com/NeddM/tiznal/issues/58)
+
+### [v0.7.1 · Private domains with Podman](https://github.com/NeddM/tiznal/milestone/9)
+
+The [deployment guide](docs/podman-domain.md) covers canonical origins, Caddy, automatic TLS, configuration, authentication throttling and registration controls. [Alternative proxies](https://github.com/NeddM/tiznal/issues/95) and [public exposure review](https://github.com/NeddM/tiznal/issues/96) remain separate proposals.
 
 ### [v0.8.0 · Desktop preview](https://github.com/NeddM/tiznal/milestone/6)
 

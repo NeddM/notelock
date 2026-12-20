@@ -1,6 +1,6 @@
 import { relay } from "./relay.js";
 import https from "node:https";
-import { timingSafeEqual } from "node:crypto";
+import { gateway } from "./gateway.js";
 import http from "node:http";
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -55,44 +55,34 @@ const files = {
 };
 const remote = process.env.TIZNAL_PRIVATE === "1";
 const port = Number(process.env.PORT || 4173);
-const host = remote ? "0.0.0.0" : "127.0.0.1";
+const access = remote
+  ? gateway(fs.readFileSync("/run/tiznal/password", "utf8").trim(), process.env)
+  : null;
+const host = remote && !access.proxy ? "0.0.0.0" : "127.0.0.1";
 function privateServer() {
-  const secret = fs.readFileSync("/run/tiznal/password", "utf8").trim();
-  if (!/^[a-f0-9]{64}$/.test(secret))
-    throw Error("Expected a random 64-character hex password");
-  const expected = Buffer.from(
-    "Basic " + Buffer.from("tiznal:" + secret).toString("base64"),
-  );
+  const handler = (req, res) => {
+    const code = access.check(req);
+    if (code !== 200) {
+      res.setHeader("Cache-Control", "no-store");
+      if (code === 401)
+        res.setHeader("WWW-Authenticate", 'Basic realm="Tiznal"');
+      if (code === 429) res.setHeader("Retry-After", "60");
+      res.writeHead(code);
+      return res.end();
+    }
+    if (req.url.startsWith("/sync/")) {
+      res.writeHead(404);
+      return res.end();
+    }
+    return handle(req, res);
+  };
+  if (access.proxy) return http.createServer(handler);
   return https.createServer(
     {
       key: fs.readFileSync("/run/tiznal/key.pem"),
       cert: fs.readFileSync("/run/tiznal/cert.pem"),
     },
-    (req, res) => {
-      const supplied = Buffer.from(req.headers.authorization || "");
-      if (
-        supplied.length !== expected.length ||
-        !timingSafeEqual(supplied, expected)
-      ) {
-        res.writeHead(401, {
-          "WWW-Authenticate": 'Basic realm="Tiznal"',
-          "Cache-Control": "no-store",
-        });
-        return res.end();
-      }
-      if (
-        req.headers.origin &&
-        req.headers.origin !== "https://" + req.headers.host
-      ) {
-        res.writeHead(403);
-        return res.end();
-      }
-      if (req.url.startsWith("/sync/")) {
-        res.writeHead(404);
-        return res.end();
-      }
-      return handle(req, res);
-    },
+    handler,
   );
 }
 async function handle(req, res) {
@@ -119,6 +109,8 @@ async function handle(req, res) {
         if (message.length > 6500000) return end(413);
       }
       const input = JSON.parse(message);
+      if (remote && !access.allowCreate && input?.action === "create")
+        return end(403);
       const result = devices(input);
       if (
         result.rev &&
@@ -174,7 +166,12 @@ async function handle(req, res) {
 const server = remote ? privateServer() : http.createServer(handle);
 server.listen(port, host, () =>
   console.log(
-    "Tiznal " + (remote ? "https" : "http") + "://" + host + ":" + port,
+    "Tiznal " +
+      (remote && !access.proxy ? "https" : "http") +
+      "://" +
+      host +
+      ":" +
+      port,
   ),
 );
 
