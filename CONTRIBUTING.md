@@ -1,0 +1,22 @@
+# Contributing to NoteLock
+
+Follow the [setup guide](README.md#run-locally) in your fork. Start a branch from main. Discuss changes to the sync protocol or storage format in an issue before implementation.
+
+## Tests
+
+Run `node --test tests/model.test.js` for the merge model. Run `npm test` for the complete suite with Brave on macOS, or point BROWSER_PATH to a Chromium-compatible executable. For example, on Linux run
+
+```sh
+BROWSER_PATH="$(command -v google-chrome)" npm test
+```
+
+The browser test starts an isolated server on port 14173 with temporary storage. Add regression tests for merge changes, including offline edits and deletion. Check both themes for interface changes.
+
+## Code map
+
+- public/app.js handles the editor, tab lock and sync scheduling.
+- public/model.js persists and merges revisions. Preserve the existing local storage keys.
+- public/sync.js handles Web Crypto and conditional HTTP requests.
+- server.js lists the files served to the browser. Add new browser modules there and in public/sw.js. Bump the service worker cache name when assets change.
+
+Describe the user impact, tests and compatibility in your pull request. Use fictional notes in screenshots. Contributions are licensed under the [MIT license](LICENSE). Follow the [community guidelines](CODE_OF_CONDUCT.md).

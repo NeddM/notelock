@@ -1,0 +1,30 @@
+const cacheName = "notelock-v3";
+self.oninstall = (e) =>
+  e.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) =>
+        c.addAll([
+          "/",
+          "/app.js",
+          "/icons.js",
+          "/sync.js",
+          "/model.js",
+          "/style.css",
+          "/marked.js",
+          "/purify.js",
+        ]),
+      ),
+  );
+self.onfetch = (e) => {
+  if (!e.request.url.includes("/sync/"))
+    e.respondWith(
+      caches
+        .open(cacheName)
+        .then((c) => c.match(e.request))
+        .then((r) => r || fetch(e.request)),
+    );
+};
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
