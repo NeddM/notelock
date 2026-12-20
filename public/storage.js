@@ -1,3 +1,4 @@
+import { enableVault, protect, unlock } from "./vault.js";
 import { metadata } from "./library.js";
 export function validate(data) {
   const clock = data?.clock,
@@ -49,7 +50,7 @@ export async function migrate(store, legacy) {
   return validate(record.data);
 }
 
-export async function openStorage() {
+export async function openStorage(ask) {
   const db = await new Promise((resolve, reject) => {
     const request = indexedDB.open("tiznal", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("vault");
@@ -68,11 +69,29 @@ export async function openStorage() {
       tx.onabort = () => reject(tx.error || Error("Transaction aborted"));
     });
   }
-  const snapshot = await transact();
+  let snapshot = await transact(),
+    session = null;
+  function clearLegacy() {
+    localStorage.removeItem("chain");
+    localStorage.removeItem("ink");
+  }
+  if (snapshot?.version === 2) {
+    session = await ask(false, (password) => unlock(password, snapshot));
+    snapshot = session.record;
+    clearLegacy();
+  }
+  let chain = snapshot?.chain ?? localStorage.chain;
+  async function write(record) {
+    const value = session
+      ? await protect(session.key, session.salt, { ...record, chain })
+      : record;
+    await transact(value);
+  }
+
   let trash = snapshot?.trash ?? [],
     history = snapshot?.history ?? [];
   const initial = await migrate(
-    { read: () => transact(), write: transact },
+    { read: () => snapshot ?? transact(), write: transact },
     () => JSON.parse(localStorage.ink || '{"clock":{},"notes":[]}'),
   );
   let previous = initial;
@@ -102,7 +121,7 @@ export async function openStorage() {
         [...replaced, ...history].filter((n) => keep.has(n.group)),
       );
       history = await writeWithHistory(
-        transact,
+        write,
         { version: 1, data: validate(data), trash: nextTrash },
         updated,
       );
@@ -110,10 +129,34 @@ export async function openStorage() {
       previous = data;
     },
     get chain() {
-      return localStorage.chain;
+      return chain;
     },
-    set chain(code) {
-      localStorage.chain = code;
+    async setChain(code) {
+      if (session)
+        await transact(
+          await protect(session.key, session.salt, {
+            version: 1,
+            data: previous,
+            history,
+            trash,
+            chain: code,
+          }),
+        );
+      else if (code) localStorage.chain = code;
+      else localStorage.removeItem("chain");
+      chain = code;
+    },
+    get encrypted() {
+      return !!session;
+    },
+    async encrypt(password) {
+      if (session) throw Error("Vault already encrypted");
+      session = await enableVault(
+        password,
+        { version: 1, data: previous, history, trash, chain },
+        transact,
+      );
+      clearLegacy();
     },
   };
 }

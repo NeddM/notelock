@@ -37,4 +37,4 @@ Edit `src/model.ts`. Both `npm start` and `npm test` compile it to the ignored b
 
 ## Persistence
 
-The first launch migrates the legacy collection to a versioned IndexedDB record, validates it and reads it back before enabling edits. Subsequent launches use IndexedDB. The original localStorage snapshot is retained for recovery and can become stale. Do not alternate between old and new builds on one origin. The pairing code stays in localStorage. Both stores are unencrypted.
+The first launch migrates the legacy collection to a versioned IndexedDB record, validates it and reads it back before enabling edits. Subsequent launches use IndexedDB. The original localStorage snapshot is retained for recovery and can become stale. Do not alternate between old and new builds on one origin. The pairing code stays in localStorage. Both stores start unencrypted. Opting in encrypts the record and removes redundant legacy storage keys.

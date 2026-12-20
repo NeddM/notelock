@@ -641,3 +641,17 @@ article th {
     display: none;
   }
 }
+#vaultDialog input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+#vaultError {
+  color: var(--accent);
+}
+#vault {
+  color: var(--accent);
+  font-size: 12px;
+}

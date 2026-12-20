@@ -111,7 +111,7 @@ export function createController({
         }
       }
       if (joining) {
-        storage.chain = candidate;
+        await storage.setChain(candidate);
         paired();
       }
       const sent = db;
@@ -130,6 +130,9 @@ export function createController({
     },
     get failed() {
       return failed;
+    },
+    get busy() {
+      return busy;
     },
     get pending() {
       return pending;
