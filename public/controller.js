@@ -1,3 +1,4 @@
+import { metadata } from "./library.js";
 import { merge, same } from "./model.js";
 
 export function createController({
@@ -59,6 +60,7 @@ export function createController({
       );
     const n = (db.clock[writer] || 0) + 1;
     const revision = {
+      ...metadata(old),
       title: fields.title,
       text: fields.text,
       group: old.group,
@@ -78,6 +80,7 @@ export function createController({
     const notes = db.notes.filter((x) => x !== old);
     if (fields)
       notes.unshift({
+        ...metadata(old),
         ...fields,
         id: crypto.randomUUID(),
         group: old?.group || crypto.randomUUID(),

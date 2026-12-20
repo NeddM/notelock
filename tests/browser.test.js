@@ -241,6 +241,16 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
     await a.fill("#paper textarea", note.text);
   }
   a.on("dialog", (d) => d.accept());
+  await a.context().setOffline(true);
+  for (const path of ["Work/Trips", "Archive/Trips"]) {
+    await a.click("#organize");
+    await a.fill("#path", path);
+    await a.fill("#tags", "Travel, #ideas");
+    if (path.startsWith("Archive")) await a.check("#whole");
+    await a.click("#apply");
+    await a.waitForSelector("#organizer", { state: "hidden", timeout: 4000 });
+  }
+  await a.context().setOffline(false);
   const downloading = a.waitForEvent("download");
   await a.click("#backup");
   const file = dir + "/backup.zip";
@@ -261,6 +271,11 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
   await b.click("#sync");
   assert.equal(await b.inputValue("#code"), "");
   await b.click("#close");
+  await b.selectOption("#folderFilter", "Archive");
+  await b.selectOption("#tagFilter", "ideas");
+  assert.equal(await b.locator("nav button").count(), 1);
+  await b.selectOption("#folderFilter", "");
+  await b.selectOption("#tagFilter", "");
   for (const [i, note] of notes.reverse().entries()) {
     await b.locator("nav button").nth(i).click();
     assert.equal(await b.inputValue("#title"), note.title);

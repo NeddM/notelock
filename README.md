@@ -85,3 +85,7 @@ Choose **History** to inspect and restore prior revisions of the current note. E
 ## Resolve conflicting edits
 
 Select a version in the sidebar and choose **Compare conflicting versions**. Review the two originals and edit the proposed title and text. Cancel leaves both untouched. Confirm **Replace both versions** to sync the combined revision. A third branch remains available for separate review. If either original has changed, copy your draft before reopening the comparison.
+
+## Organize notes
+
+Choose **Folder & tags** above the title. Enter a path such as `Research/Birds` and comma-separated tags. A blank path moves the note to the root. Select the whole-folder option to rename a populated folder or move it and its descendants to an unused path. Empty folders disappear. The sidebar combines full-text search, a folder including its descendants and a tag filter. Metadata follows each note revision through sync and ZIP restoration. Upgrade all paired clients before editing organized notes, since older editors can drop metadata.

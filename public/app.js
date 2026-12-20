@@ -1,5 +1,6 @@
 import { setupArchive } from "/archive.js";
 import { readMarkdown, planImport, importBatch } from "/import.js";
+import { catalog, matches, metadata, organize, pathOf } from "/library.js";
 import { icons } from "/icons.js";
 import { createController } from "/controller.js";
 import { openStorage } from "/storage.js";
@@ -106,6 +107,60 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       e.returnValue = true;
     }
   });
+  const folder = $("#folderFilter"),
+    tag = $("#tagFilter"),
+    organizer = $("#organizer");
+  function options(el, values, label) {
+    const previous = el.value;
+    el.replaceChildren(
+      new Option(label, ""),
+      ...[...values].sort().map((v) => new Option(v, v)),
+    );
+    el.value = previous;
+    if (el.selectedIndex < 0) el.selectedIndex = 0;
+  }
+  function clearFilters() {
+    folder.value = tag.value = "";
+  }
+  folder.onchange = tag.onchange = () => render(false);
+  $("#organize").onclick = () => {
+    const note = current();
+    if (!note) return;
+    $("#path").value = pathOf(note);
+    $("#tags").value = (note.tags ?? []).join(", ");
+    $("#whole").checked = false;
+    $("#whole").disabled = !pathOf(note);
+    $("#organizeError").textContent = "";
+    $("#paths").replaceChildren(
+      ...Array.from(
+        catalog(state.db.notes).paths.keys(),
+        (v) => new Option(v, v),
+      ),
+    );
+    organizer.showModal();
+    $("#apply").onclick = async () => {
+      document.body.inert = true;
+      try {
+        const index = state.db.notes.indexOf(note);
+        const next = organize(
+          state.db,
+          note,
+          $("#path").value,
+          $("#tags").value,
+          $("#whole").checked,
+        );
+        await state.atomic(next);
+        active = next.notes[index].id;
+        clearFilters();
+        organizer.close();
+        render();
+      } catch (error) {
+        $("#organizeError").textContent = error.message;
+      } finally {
+        document.body.inert = false;
+      }
+    };
+  };
   function render(reset = true) {
     const note = current();
     if (reset) {
@@ -118,6 +173,14 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         FORBID_TAGS: ["img", "style", "form", "input", "video", "audio"],
         FORBID_ATTR: ["style", "id", "name"],
       });
+    const index = catalog(state.db.notes);
+    options(folder, index.paths.keys(), "All folders");
+    options(tag, index.tags, "All tags");
+    $("#organize").disabled = !note;
+    $("#organize").textContent =
+      [pathOf(note), ...(note?.tags ?? []).map((t) => "#" + t)]
+        .filter(Boolean)
+        .join(" · ") || "Folder & tags";
     const words = (body.value.match(/\S+/g) || []).length,
       chars = Array.from(body.value).length;
     $("#stats").textContent =
@@ -146,6 +209,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       ? [...state.db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
       : state.db.notes) {
       if (
+        !matches(x, folder.value, tag.value) ||
         !(x.title + " " + x.text)
           .toLowerCase()
           .includes($("#search").value.toLowerCase())
@@ -271,12 +335,14 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   setupArchive(state, finishImport);
   function finishImport() {
     active = state.db.notes[0].id;
+    clearFilters();
     $("#search").value = "";
     importer.close();
     render();
     if (narrow()) focus(true);
   }
   $("#add").onclick = () => {
+    clearFilters();
     $("#search").value = "";
     if (preview) $("#mode").click();
     if (narrow()) focus(true);
@@ -375,7 +441,13 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
             const next = remove
               ? state.db
               : importBatch(state.db, {
-                  notes: [{ title: entry.title, text: entry.text }],
+                  notes: [
+                    {
+                      title: entry.title,
+                      text: entry.text,
+                      ...metadata(entry),
+                    },
+                  ],
                 });
             await state.atomic(next, { remove: entry.id });
             recovery.close();

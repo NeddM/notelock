@@ -1,4 +1,5 @@
 import { zipSync, unzipSync } from "/fflate.js";
+import { metadata } from "./library.js";
 import { importBatch } from "./import.js";
 
 const encode = (s) => new TextEncoder().encode(s);
@@ -9,10 +10,11 @@ const limit = 16000000;
 
 export function archive(notes) {
   const files = {};
-  const entries = notes.map(({ title, text }, i) => {
+  const entries = notes.map((note, i) => {
+    const { title, text } = note;
     const file = path(i);
     files[file] = encode(text);
-    return { title, file };
+    return { title, file, ...metadata(note) };
   });
   files["manifest.json"] = encode(
     JSON.stringify({ version: 1, entries }, null, 2),
@@ -51,10 +53,11 @@ export function unpack(bytes) {
     entries.length + 1 !== names.size
   )
     invalid();
-  const notes = entries.map(({ file, title }, i) => {
+  const notes = entries.map((note, i) => {
+    const { file, title } = note;
     if (file !== path(i) || typeof title !== "string" || !files[file])
       invalid();
-    return { title, text: decode(files[file]) };
+    return { title, text: decode(files[file]), ...metadata(note) };
   });
   // Reject damaged payloads, mismatched CRCs and unexpected ZIP metadata.
   const canonical = archive(notes);

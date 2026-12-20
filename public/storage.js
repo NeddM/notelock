@@ -1,3 +1,4 @@
+import { metadata } from "./library.js";
 export function validate(data) {
   const clock = data?.clock,
     ids = new Set(),
@@ -23,6 +24,7 @@ export function validate(data) {
         typeof note.title !== "string"
       )
         return false;
+      metadata(note);
       const tick = JSON.stringify([note.w, note.n]);
       if (ids.has(note.id) || ticks.has(tick)) return false;
       ids.add(note.id);
