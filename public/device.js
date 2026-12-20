@@ -124,3 +124,27 @@ export async function managed(profile) {
       }),
   };
 }
+
+// Re-encrypt the relay's exact current snapshot. Never replace unobserved
+// remote edits with the owner's potentially older local copy.
+export async function rotate(profile, target = null) {
+  const [group, current] = await Promise.all([
+    call(profile, "list"),
+    call(profile, "read"),
+  ]);
+  if (group.rev !== current.rev) throw Error("Chain changed. Retry rotation.");
+  const snapshot = await open(
+    await unwrap(profile, current.envelope),
+    current.body,
+  );
+  const raw = freshKey();
+  const envelopes = {};
+  for (const member of group.members)
+    if (member.id !== target) envelopes[member.id] = await wrap(member, raw);
+  await call(profile, "rotate", {
+    target,
+    rev: current.rev,
+    envelopes,
+    body: await seal(raw, JSON.stringify(snapshot)),
+  });
+}

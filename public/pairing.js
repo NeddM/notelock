@@ -1,3 +1,4 @@
+import { rotate } from "./device.js";
 import qrcode from "/qr.js";
 import { call, create, invite, claim, approve, fingerprint } from "./device.js";
 
@@ -65,6 +66,7 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     for (const id of ["create", "join", "scan", "code"]) visible(id, !account);
     visible("leave", !!account);
     visible("invite", false);
+    visible("rotate", false);
     if (!dialog.open) dialog.showModal();
   }
   async function run(fn) {
@@ -156,6 +158,24 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     status.textContent = "Only in this browser";
     show();
   });
+  async function changeKey(member) {
+    if (state.failed || state.pending || state.busy)
+      throw Error("Wait for pending writes before rotating.");
+    const message = member
+      ? "Remove " +
+        (await fingerprint(member)) +
+        " and rotate the key? Its local copies will remain."
+      : "Rotate the collection key for all authorized devices?";
+    if (!confirm(message + " Pending invitations will be cancelled.")) return;
+    await rotate(profile, member?.id ?? null);
+    show();
+    await refresh();
+    $("info").textContent = member
+      ? "Device removed and key rotated."
+      : "Key rotated for all authorized devices.";
+    await sync();
+  }
+  bind("rotate", () => changeKey(null));
   async function refresh() {
     if (guest) {
       try {
@@ -171,6 +191,7 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     const group = await call(profile, "list");
     const owner = group.owner === profile.member.id;
     visible("invite", owner && !ticket);
+    visible("rotate", owner);
     if ((request || ticket) && !group.pending) {
       show();
       $("error").textContent = "Invitation expired or cancelled.";
@@ -195,6 +216,12 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
         (profile.member.id === m.id ? " (this profile)" : "") +
         " · " +
         (await fingerprint(m));
+      if (owner && m.id !== profile.member.id) {
+        const revoke = document.createElement("button");
+        revoke.textContent = "Revoke";
+        revoke.onclick = () => run(() => changeKey(m));
+        row.append(revoke);
+      }
       rows.push(row);
     }
     $("devices").replaceChildren(...rows);

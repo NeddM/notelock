@@ -1,10 +1,10 @@
 # Tiznal roadmap
 
-The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.5.0) supports offline Markdown editing and encrypted sync between browser profiles. Local notes and the chain code remain in plaintext. See [security limitations](SECURITY.md).
+The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.6.0) supports offline Markdown editing and encrypted sync between browser profiles. New chains support approved invitations and device revocation. Local encryption is opt-in. See [security limitations](SECURITY.md).
 
 ## Start here
 
-The next milestone is **v0.6.0**. Start with the threat model and recovery guarantees. The [interactive idea map](#planned-exploration--interactive-idea-map) is a separate proposal built on the wiki links introduced in 0.5.0.
+The next milestone is **v0.7.0**. Start with authenticated private deployments and incremental sync. The [interactive idea map](#planned-exploration--interactive-idea-map) is a separate proposal built on the wiki links introduced in 0.5.0.
 
 - [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, independently testable changes.
 - [Help wanted](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.

@@ -117,7 +117,11 @@ export function createController({
       const sent = db;
       if (!other || !same(db, other)) await push(JSON.stringify(sent));
       if (!failed && !pending && sent === db) report("✓ Synced");
-    } catch {
+    } catch (error) {
+      if (error.status === 403 && !joining && !failed && !pending) {
+        report("Access denied · Local only");
+        return;
+      }
       if (joining) invalid();
       else if (!failed && !pending) report("Pending · Retrying…");
     } finally {

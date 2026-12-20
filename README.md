@@ -31,6 +31,8 @@ Use **Cancel invitation** to withdraw a pending request. A server restart also e
 
 ### Moving from permanent codes
 
+In a managed chain, open **Sync** on the owner profile. Identify a device by its fingerprint and choose **Revoke** to remove it and rotate the collection key. **Rotate key** alone keeps all members. Other authorized profiles can reconnect after working offline. Revocation cannot erase earlier copies. Disconnecting the owner loses management access.
+
 Old chains continue to sync for existing members. Do not share an old code. Back up each profile, confirm all are synced, then disconnect each profile through **Sync**. Create a new chain in one trusted profile and pair the others individually. Disconnecting retains local notes. It does not erase the old server snapshot or invalidate old codes. Do not resume work on the legacy chain.
 
 ## Import notes
