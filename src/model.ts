@@ -33,12 +33,6 @@ export function merge(a: Collection, b: Collection): Collection {
   };
 }
 
-export function load(): Collection {
-  return JSON.parse(localStorage.ink || '{"clock":{},"notes":[]}');
-}
-export function save(db: Collection): void {
-  localStorage.ink = JSON.stringify(db);
-}
 export function same(a: Collection, b: Collection): boolean {
   const ids = new Set(a.notes.map((x) => x.id));
   return (

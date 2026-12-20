@@ -34,3 +34,7 @@ After `npm ci`, run `npm run lint` and `npm run format:check` before `npm test`.
 ## TypeScript model
 
 Edit `src/model.ts`. Both `npm start` and `npm test` compile it to the ignored browser module `public/model.js`. Run `npm run typecheck` to check types without emitting files. After changing the model, rebuild and bump the service worker cache version before testing offline updates.
+
+## Persistence
+
+The first launch migrates the legacy collection to a versioned IndexedDB record, validates it and reads it back before enabling edits. Subsequent launches use IndexedDB. The original localStorage snapshot is retained for recovery and can become stale. Do not alternate between old and new builds on one origin. The pairing code stays in localStorage. Both stores are unencrypted.

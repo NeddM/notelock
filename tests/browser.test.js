@@ -87,6 +87,10 @@ test("two browsers preserve conflicting offline edits", async (t) => {
   for (const p of [a, b]) await p.context().setOffline(true);
   await a.fill("textarea", "branch A");
   await b.fill("textarea", "branch B");
+  await a
+    .locator("output")
+    .filter({ hasText: /Saved locally|Pending/ })
+    .waitFor();
   await a.reload();
   assert.equal(await a.title(), "Tiznal");
   assert.equal(
@@ -148,7 +152,12 @@ test("alpha profile survives a stale write, duplicate delivery and reload", asyn
         .localStorage.map(({ name, value }) => [name, value]),
     );
     assert.equal(state.chain, alpha.chain);
-    assert.deepEqual(JSON.parse(state.ink), alpha.merged);
+    assert.deepEqual(JSON.parse(state.ink), alpha.profile);
+    const stored = await page.evaluate(async () => {
+      const storage = await import("/storage.js");
+      return (await storage.openStorage()).initial;
+    });
+    assert.deepEqual(stored, alpha.merged);
     assert.equal(await page.locator("nav button").count(), 2);
   };
   await page.goto(origin);
@@ -186,6 +195,10 @@ test("preview, cancel, import a vault offline and sync after reconnect", async (
   assert.equal(await a.locator("nav button").count(), 0);
   await select();
   await a.click("#accept");
+  await a
+    .locator("output")
+    .filter({ hasText: /Saved locally|Pending/ })
+    .waitFor();
   await a.reload();
   await a.waitForSelector('nav:has-text("Work / Guide")');
   assert.equal(await a.inputValue("textarea"), "**Welcome**");
