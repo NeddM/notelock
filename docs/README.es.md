@@ -26,6 +26,13 @@ Ejecuta `npm test` con Brave en macOS o define BROWSER_PATH con la ruta a un eje
 
 Pulsa el icono del panel para ocultar la lista mientras escribes. En ventanas estrechas, toca una nota para abrir el editor y usa el mismo icono para volver. La luna cambia el tema y guarda la preferencia en este navegador. El botón de orden alterna entre fecha de modificación y título. Usa ⌘ K para buscar, ⌘ B para negrita y ⌘ I para cursiva. También funciona Ctrl.
 
+| Acción | Atajo | Foco necesario |
+| --- | --- | --- |
+| Buscar notas | `Ctrl+K` / `Cmd+K` | En cualquier parte (sin diálogos abiertos) |
+| Negrita | `Ctrl+B` / `Cmd+B` | Editor de la nota |
+| Cursiva | `Ctrl+I` / `Cmd+I` | Editor de la nota |
+| Pasar del título al editor | `Enter` | Campo de título (fuera de vista previa) |
+
 ## Estructura
 
 - `public/app.js` controla la interfaz, el bloqueo entre pestañas y el ciclo de sincronización.

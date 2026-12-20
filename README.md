@@ -31,6 +31,13 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Keep the same host and port to acc
 
 Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Vista previa** to render Markdown. The download button exports the current note as a .md file.
 
+| Action | Shortcut | Focus requirement |
+| --- | --- | --- |
+| Search notes | `Ctrl+K` / `Cmd+K` | Anywhere (when no dialog is open) |
+| Bold | `Ctrl+B` / `Cmd+B` | Note editor |
+| Italic | `Ctrl+I` / `Cmd+I` | Note editor |
+| Move from title to editor | `Enter` | Note title (outside preview) |
+
 ![Dark theme with rendered Markdown](docs/preview.png)
 
 ## How sync works
