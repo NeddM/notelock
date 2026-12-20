@@ -18,7 +18,7 @@ function validMember(m) {
   );
 }
 const wrapped = (s) => packet(s) && s.length === 512;
-export function relay(dir, now = Date.now) {
+export function relay(dir, now = Date.now, limit = Infinity) {
   const pending = new Map();
   return function handle(input) {
     const { action, group, token, member, invitation, rev, body, envelope } =
@@ -39,6 +39,12 @@ export function relay(dir, now = Date.now) {
     }
     if (action === "create") {
       if (data) return stale;
+      if (
+        Number.isFinite(limit) &&
+        fs.readdirSync(dir).filter((name) => name.startsWith("managed-"))
+          .length >= limit
+      )
+        return { status: 413 };
       if (
         !validMember(member) ||
         member.id !== actor ||

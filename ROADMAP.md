@@ -60,6 +60,8 @@ Prove authenticated incremental sync on a private deployment under intermittent 
 
 - [#22 Sync incremental updates and measure transfer cost](https://github.com/NeddM/tiznal/issues/22)
 - [#23 Add authenticated self-hosting for Podman and Docker](https://github.com/NeddM/tiznal/issues/23)
+- [#57 Validate two physical devices](https://github.com/NeddM/tiznal/issues/57)
+- [#58 Specify standalone Relay compatibility](https://github.com/NeddM/tiznal/issues/58)
 - [#24 Use change notifications with backoff and polling fallback](https://github.com/NeddM/tiznal/issues/24)
 
 ### [v0.8.0 · Desktop preview](https://github.com/NeddM/tiznal/milestone/6)

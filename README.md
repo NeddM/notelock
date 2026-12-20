@@ -4,7 +4,7 @@
 
 Write Markdown offline and sync changes between browser profiles without creating an account. Tiznal saves edits in the browser and encrypts the collection before sending it to the local Node server.
 
-**Experimental alpha.** Use sample notes while testing. Local storage is plaintext unless you opt into profile encryption. Keep the server on loopback. Read the [security limitations](SECURITY.md) before pairing browsers.
+**Experimental alpha.** Use sample notes while testing. Local storage is plaintext unless you opt into profile encryption. Keep the default server on loopback. For two devices on a trusted network, see the experimental [private HTTPS deployment](docs/self-hosting.md). Read the [security limitations](SECURITY.md) before pairing browsers.
 
 ![Light editor with a sample travel note](docs/editor.png)
 
