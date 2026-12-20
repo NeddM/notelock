@@ -496,3 +496,73 @@ async function pair(a, b, qr = false) {
   await b.waitForSelector("#close", { state: "hidden" });
   await a.click("#close");
 }
+
+test("revocation leaves old copies local while an offline member rejoins after rotation", async (t) => {
+  const { browser } = await launch(t);
+  const [a, b, c] = await Promise.all([
+    browser.newPage(),
+    browser.newPage(),
+    browser.newPage(),
+  ]);
+  for (const p of [a, b, c]) {
+    p.setDefaultTimeout(16000);
+    await p.goto(origin);
+    await p.waitForSelector("output");
+  }
+  await a.fill("#title", "Initial");
+  await a.waitForSelector('output:has-text("Saved locally")');
+  await a.click("#sync");
+  await a.click("#create");
+  await pair(a, b);
+  await a.click("#sync");
+  await pair(a, c);
+  await c.waitForSelector('nav:has-text("Initial")');
+  await c.context().setOffline(true);
+  await c.fill("#paper textarea", "Offline work");
+  await c.waitForSelector('output:has-text("Saved locally")');
+  await a.click("#sync");
+  a.on("dialog", (d) => d.accept());
+  await a.locator("#devices button").first().click();
+  await a.waitForSelector('#info:has-text("Device removed")');
+  await a.click("#close");
+  await a.click("#add");
+  await a.fill("#title", "Future revision");
+  await a.waitForSelector('output:has-text("Synced")');
+  await b.waitForSelector('output:has-text("Access denied")');
+  assert.equal(await b.locator("nav button").count(), 1);
+  assert.equal(await b.inputValue("#title"), "Initial");
+  await c.context().setOffline(false);
+  await c.waitForSelector('nav:has-text("Future revision")');
+  await a.waitForSelector('nav:has-text("Offline work")');
+  assert.equal(await a.locator("nav button").count(), 2);
+  await a.click("#sync");
+  await a.click("#rotate");
+  await a.waitForSelector('#info:has-text("Key rotated")');
+  await c.reload();
+  await c.waitForSelector('output:has-text("Synced")');
+  assert.equal(await c.locator("nav button").count(), 2);
+});
+
+test("profile encryption preserves managed chain ownership across reload", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(12000);
+  await p.goto(origin);
+  await p.click("#sync");
+  await p.click("#create");
+  await p.waitForSelector("#invite");
+  await p.click("#close");
+  const password = "test local managed profile";
+  await p.click("#vault");
+  await p.fill("#vaultPassword", password);
+  await p.fill("#vaultConfirm", password);
+  await p.click("#vaultSubmit");
+  await p.waitForSelector('#vaultTitle:has-text("Unlock Tiznal")');
+  assert(
+    await p.evaluate(() => globalThis.localStorage.getItem("chain") === null),
+  );
+  await p.fill("#vaultPassword", password);
+  await p.click("#vaultSubmit");
+  await p.click("#sync");
+  await p.waitForSelector("#invite");
+});

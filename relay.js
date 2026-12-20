@@ -89,6 +89,32 @@ export function relay(dir, now = Date.now) {
         pending: owner ? invite : undefined,
       };
     if (!owner) return denied;
+    if (action === "rotate") {
+      if (rev !== data.rev) return stale;
+      const { target, envelopes } = input;
+      if (
+        target !== null &&
+        (!id(target) ||
+          target === actor ||
+          !data.members.some((m) => m.id === target))
+      )
+        return bad;
+      const retained = data.members.filter((m) => m.id !== target);
+      if (
+        !packet(body) ||
+        !envelopes ||
+        Object.keys(envelopes).length !== retained.length ||
+        !retained.every((m) => wrapped(envelopes[m.id]))
+      )
+        return bad;
+      const members = retained.map((m) => ({
+        ...m,
+        envelope: envelopes[m.id],
+      }));
+      const result = commit({ ...data, members, body });
+      pending.delete(group);
+      return result;
+    }
     if (action === "invite") {
       if (!id(input.digest)) return bad;
       const until = now() + 120000;

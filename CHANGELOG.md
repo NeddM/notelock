@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.0
+
+- Encrypt a browser profile with a passphrase and unlock it offline. Keep independent backups. ZIP exports remain plaintext.
+- Pair profiles using short-lived invitations, QR images and owner approval.
+- Rotate collection keys and revoke individual profiles on new chains. Existing shared-code chains require manual migration.
+- Document the threat model, recovery limits and loopback deployment boundary.
+
 ## v0.5.0
 
 - Organize notes with nested folders, tags, favorites and pins. Include note metadata in ZIP backups.

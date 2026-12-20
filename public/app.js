@@ -139,7 +139,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   let locking = false;
   $("#vault").textContent = storage.encrypted ? "Lock" : "Encrypt";
   $("#vault").onclick = async () => {
-    if (state.pending || state.failed || state.busy) {
+    if (state.pending || state.failed || (!storage.encrypted && state.busy)) {
       alert(
         "Wait for pending writes and sync to finish. Export any unsaved changes.",
       );

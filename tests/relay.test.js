@@ -58,4 +58,28 @@ test("invitations expire, cancel and allow one approved member only", (t) => {
   assert.equal(claim().status, 403);
   assert.equal(call("read", guest).body, envelope);
   assert.equal(call("invite", guest).status, 403);
+
+  const latest = call("read").rev;
+  const rotation = {
+    target: candidate.id,
+    envelopes: { [hash(owner)]: envelope },
+    rev: latest,
+    body: "y".repeat(512),
+  };
+  assert.equal(call("rotate", guest, rotation).status, 403);
+  assert.equal(call("rotate", owner, { ...rotation, rev }).status, 409);
+  assert.equal(call("read", guest).body, envelope);
+  invite();
+  assert(call("rotate", owner, rotation).rev);
+  assert.equal(call("read", guest).status, 403);
+  assert.equal(
+    call("write", guest, { body: envelope, rev: latest }).status,
+    403,
+  );
+  assert.equal(
+    call("write", owner, { body: envelope, rev: latest }).status,
+    409,
+  );
+  assert.equal(call("read").body, rotation.body);
+  assert.equal(claim().status, 403);
 });
