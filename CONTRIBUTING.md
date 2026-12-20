@@ -26,3 +26,7 @@ Describe the user impact, tests and compatibility in your pull request. Use fict
 Start with the [roadmap](ROADMAP.md) and check the issue's milestone and dependencies. The **good first issue** label marks small tasks suitable for a first contribution. **Help wanted** invites collaboration on larger tasks. For **design** issues, share a proposal and discuss alternatives before writing production code.
 
 Comment on an issue before starting to avoid overlapping work. Link your pull request with `Closes #123` when it addresses the entire issue, or `Refs #123` for a partial change. Include test results for each relevant acceptance criterion.
+
+## JavaScript quality checks
+
+After `npm ci`, run `npm run lint` and `npm run format:check` before `npm test`. Use `npm run format` to apply Prettier locally and review the diff before committing. CI runs both checks on pushes and pull requests. ESLint uses separate globals for browser modules, the service worker and Node.js.
