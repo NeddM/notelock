@@ -29,8 +29,8 @@ Pulsa el icono del panel para ocultar la lista mientras escribes. En ventanas es
 ## Estructura
 
 - `public/app.js` controla la interfaz, el bloqueo entre pestañas y el ciclo de sincronización.
-- `public/model.js` guarda la colección y combina revisiones. Se conservan las claves locales y el bloqueo originales por compatibilidad.
+- `src/model.ts` guarda la colección y combina revisiones. Se conservan las claves locales y el bloqueo originales por compatibilidad.
 - `public/sync.js` cifra, descifra y comunica con el servidor. Mantén compatible el formato de los paquetes.
 - `public/icons.js`, `index.html` y `style.css` definen la presentación. Los colores de ambos temas se configuran con variables CSS.
 - `server.js` sirve una lista explícita de archivos y guarda instantáneas mediante escrituras condicionales. Al añadir módulos actualiza también la lista de `public/sw.js`.
-- `node --test tests/model.test.js` ejecuta las pruebas del modelo sin navegador. El flujo de GitHub Actions ejecuta también las pruebas de navegador al subir cambios o abrir una solicitud de incorporación.
+- `npm run build && node --test tests/model.test.js` ejecuta las pruebas del modelo sin navegador. El flujo de GitHub Actions ejecuta también las pruebas de navegador al subir cambios o abrir una solicitud de incorporación.

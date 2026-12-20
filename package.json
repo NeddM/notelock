@@ -7,8 +7,12 @@
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
     "lint": "eslint .",
-    "format:check": "prettier --check \"**/*.js\"",
-    "format": "prettier --write \"**/*.js\""
+    "format:check": "prettier --check \"**/*.{js,ts}\"",
+    "format": "prettier --write \"**/*.{js,ts}\"",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prestart": "npm run build",
+    "pretest": "npm run build"
   },
   "dependencies": {
     "dompurify": "3.5.2",
@@ -19,6 +23,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "playwright-core": "1.66.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
   }
 }
