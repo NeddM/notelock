@@ -36,3 +36,30 @@ test("quota failure, invalid records and failed readback stop startup", async ()
     /verification/,
   );
 });
+
+import { boundedHistory, writeWithHistory } from "../public/storage.js";
+test("bound history and retry a quota failure with the latest notes intact", async () => {
+  const entries = Array.from({ length: 45 }, (_, time) => ({
+    ...alpha.profile.notes[0],
+    time,
+  }));
+  assert.deepEqual(boundedHistory(entries), entries.slice(0, 30));
+  let saved;
+  const write = async (record) => {
+    if (record.history.length)
+      throw new DOMException("full", "QuotaExceededError");
+    saved = record;
+  };
+  await writeWithHistory(write, { data: alpha.profile }, entries);
+  assert.deepEqual(saved, { data: alpha.profile, history: [] });
+  await assert.rejects(
+    writeWithHistory(
+      async () => {
+        throw new DOMException("full", "QuotaExceededError");
+      },
+      { data: alpha.profile },
+      entries,
+    ),
+    /full/,
+  );
+});

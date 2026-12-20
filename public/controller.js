@@ -48,6 +48,31 @@ export function createController({
       pending--;
     }
   }
+  async function replaceVersions(originals, fields) {
+    const old = originals[0];
+    if (
+      !old ||
+      originals.some((x) => x.group !== old.group || !db.notes.includes(x))
+    )
+      throw Error(
+        "These versions changed. Reopen the note and review the latest changes.",
+      );
+    const n = (db.clock[writer] || 0) + 1;
+    const revision = {
+      title: fields.title,
+      text: fields.text,
+      group: old.group,
+      id: crypto.randomUUID(),
+      time: Date.now(),
+      w: writer,
+      n,
+    };
+    await atomic({
+      clock: { ...db.clock, [writer]: n },
+      notes: [revision, ...db.notes.filter((x) => !originals.includes(x))],
+    });
+    return revision.id;
+  }
   function edit(old, fields) {
     const n = (db.clock[writer] || 0) + 1;
     const notes = db.notes.filter((x) => x !== old);
@@ -109,6 +134,7 @@ export function createController({
     get saved() {
       return tail;
     },
+    replaceVersions,
     atomic,
     commit,
     edit,

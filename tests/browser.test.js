@@ -298,3 +298,23 @@ test("trash survives reconnect, restore syncs a copy and purge requires confirma
   assert.equal(await a.locator("#items details").count(), 0);
   assert.equal(await a.locator("nav button").count(), 1);
 });
+
+test("restore a previous version after reload and keep the replaced text", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(9000);
+  p.on("dialog", (d) => d.accept());
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.fill("textarea", "Earlier");
+  await p.fill("textarea", "Later");
+  await p.waitForSelector('output:has-text("Saved locally")');
+  await p.reload();
+  await p.click("#history");
+  await p.click("#items summary");
+  await p.click('#items button:has-text("Restore")');
+  await p.waitForSelector("#recovery", { state: "hidden" });
+  assert.equal(await p.inputValue("textarea"), "Earlier");
+  await p.click("#history");
+  assert.equal(await p.locator("#items pre").first().textContent(), "Later");
+});

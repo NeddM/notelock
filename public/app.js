@@ -284,13 +284,21 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   };
   const recovery = $("#recovery");
   $("#trash").onclick = () => openRecovery();
-  function openRecovery() {
-    $("#recoveryInfo").textContent =
-      "Deleted notes stay on this browser until removed. Restore creates a new copy.";
+  $("#history").onclick = () => openRecovery(true);
+  function openRecovery(history = false) {
+    const original = current();
+    $("#recoveryTitle").textContent = history ? "Version history" : "Trash";
+
+    $("#recoveryInfo").textContent = history
+      ? "Local revisions only. Restoring adds a new revision."
+      : "Deleted notes stay on this browser until removed. Restore creates a new copy.";
     const items = $("#items");
     items.replaceChildren();
-    const rows = storage.trash;
-    if (!rows.length) items.textContent = "Trash is empty.";
+    const rows = history
+      ? storage.history.filter((n) => n.group === original?.group)
+      : storage.trash;
+    if (!rows.length)
+      items.textContent = history ? "No earlier versions." : "Trash is empty.";
     for (const entry of rows) {
       const card = document.createElement("details");
       const label = document.createElement("summary");
@@ -301,7 +309,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       const preview = document.createElement("pre");
       preview.textContent = entry.text;
       card.append(label, preview);
-      for (const remove of [false, true]) {
+      for (const remove of history ? [false] : [false, true]) {
         const button = document.createElement("button");
         button.textContent = remove ? "Delete permanently" : "Restore";
         button.onclick = async () => {
@@ -310,6 +318,20 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
             !confirm("Permanently remove this trash copy from this browser?")
           )
             return;
+          if (history) {
+            if (!confirm("Restore this revision to the active note?")) return;
+            document.body.inert = true;
+            try {
+              active = await state.replaceVersions([original], entry);
+              recovery.close();
+              render();
+            } catch (error) {
+              alert(error.message);
+            } finally {
+              document.body.inert = false;
+            }
+            return;
+          }
           if (!storage.trash.includes(entry)) return openRecovery();
           document.body.inert = true;
           try {

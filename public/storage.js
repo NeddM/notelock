@@ -66,7 +66,9 @@ export async function openStorage() {
       tx.onabort = () => reject(tx.error || Error("Transaction aborted"));
     });
   }
-  let trash = (await transact())?.trash ?? [];
+  const snapshot = await transact();
+  let trash = snapshot?.trash ?? [],
+    history = snapshot?.history ?? [];
   const initial = await migrate(
     { read: () => transact(), write: transact },
     () => JSON.parse(localStorage.ink || '{"clock":{},"notes":[]}'),
@@ -74,6 +76,9 @@ export async function openStorage() {
   let previous = initial;
   return {
     initial,
+    get history() {
+      return history;
+    },
     get trash() {
       return trash;
     },
@@ -87,7 +92,18 @@ export async function openStorage() {
       const nextTrash = [...removed, ...trash].filter(
         (n) => n.id !== action.remove,
       );
-      await transact({ version: 1, data: validate(data), trash: nextTrash });
+      const replaced = previous.notes.filter(
+        (n) => !ids.has(n.id) && groups.has(n.group) && n.id !== action.deleted,
+      );
+      const keep = new Set([...groups, ...nextTrash.map((n) => n.group)]);
+      const updated = boundedHistory(
+        [...replaced, ...history].filter((n) => keep.has(n.group)),
+      );
+      history = await writeWithHistory(
+        transact,
+        { version: 1, data: validate(data), trash: nextTrash },
+        updated,
+      );
       trash = nextTrash;
       previous = data;
     },
@@ -98,4 +114,30 @@ export async function openStorage() {
       localStorage.chain = code;
     },
   };
+}
+
+export function boundedHistory(entries) {
+  const counts = new Map();
+  let remaining = 8000000;
+  return entries.filter((entry) => {
+    const count = counts.get(entry.group) || 0;
+    if (count >= 30) return false;
+    const size = new TextEncoder().encode(JSON.stringify(entry)).length;
+    if (size > remaining) return false;
+    remaining -= size;
+    counts.set(entry.group, count + 1);
+    return true;
+  });
+}
+
+export async function writeWithHistory(write, record, history) {
+  try {
+    await write({ ...record, history });
+    return history;
+  } catch (error) {
+    if (error.name !== "QuotaExceededError" || !history.length) throw error;
+    // A failed transaction leaves the previous snapshot intact.
+    await write({ ...record, history: [] });
+    return [];
+  }
 }
