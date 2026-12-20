@@ -6,6 +6,7 @@ export function createController({
   storage,
   connect,
   report,
+  onSaved,
   changed,
   paired,
   invalid,
@@ -26,7 +27,10 @@ export function createController({
       try {
         await storage.save(next, action);
         failed = false;
-        if (next === db) report(local());
+        if (next === db) {
+          report(local());
+          onSaved?.();
+        }
       } catch {
         failed = true;
         report("Save failed. Export your changes before leaving.");
@@ -45,6 +49,7 @@ export function createController({
       await storage.save(next, action);
       db = next;
       report(local());
+      onSaved?.();
     } finally {
       pending--;
     }
@@ -116,7 +121,10 @@ export function createController({
       }
       const sent = db;
       if (!other || !same(db, other)) await push(JSON.stringify(sent));
-      if (!failed && !pending && sent === db) report("✓ Synced");
+      if (!failed && !pending && sent === db) {
+        report("✓ Synced");
+        return "synced";
+      }
     } catch (error) {
       if (error.status === 413 && !joining && !failed && !pending) {
         report("Sync size limit reached · Saved locally");
@@ -128,6 +136,7 @@ export function createController({
       }
       if (joining) invalid();
       else if (!failed && !pending) report("Pending · Retrying…");
+      return "retry";
     } finally {
       busy = false;
     }

@@ -81,6 +81,7 @@ export function relay(dir, now = Date.now, limit = Infinity) {
     if (!self) return denied;
     const owner = data.owner === actor;
     const patches = data.patches || [];
+    if (action === "watch") return { changed: rev !== data.rev };
     if (action === "pull") {
       const remaining =
         1048576 - patches.reduce((sum, p) => sum + p.body.length, 0);

@@ -6,7 +6,8 @@ import { icons } from "/icons.js";
 import { createController } from "/controller.js";
 import { openStorage } from "/storage.js";
 import { connect } from "/sync.js";
-import { managed } from "/device.js";
+import { scheduleSync } from "/schedule.js";
+import { managed, watch } from "/device.js";
 import { setupPairing } from "/pairing.js";
 icons();
 document.documentElement.classList.toggle(
@@ -112,11 +113,13 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   title.onkeydown = (e) => {
     if (e.key === "Enter" && !preview) body.focus();
   };
+  let wake;
   const state = createController({
     initial: storage.initial,
     storage,
     connect: (code, joining) =>
       code.startsWith("{") ? managed(JSON.parse(code)) : connect(code, joining),
+    onSaved: () => wake?.(450),
     report(text) {
       status.textContent = text;
     },
@@ -660,9 +663,17 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   const pairing = setupPairing({ state, storage, dialog, sync, status });
   status.textContent = storage.chain ? "Connecting…" : "Only in this browser";
   render();
-  sync();
-  setInterval(() => {
-    if (!locking && !pairing.busy) sync();
-  }, 2000);
+  wake = scheduleSync({
+    chain: () => storage.chain,
+    blocked: () =>
+      locking || pairing.busy || state.busy || state.pending || state.failed,
+    sync,
+    watch,
+  });
+  window.addEventListener("online", () => wake());
+  window.addEventListener("pageshow", () => wake());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) wake();
+  });
   await new Promise(() => {});
 });

@@ -25,7 +25,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Keep the same host and port to acc
 
 1. In the first profile choose **Sync → Create chain → Invite device**. Privately share the two-minute, single-use invitation. The owner manages membership.
 2. In a separate profile on the same local server choose **Sync**, paste the invitation or use **Read QR image**, and select **Join and merge notes**. Keep the dialog open. Compare all fingerprint groups on both screens. Only the owner should press **Approve matching device**, and only if the codes match. Approval shares **all** local notes in the joining profile with the chain.
-3. Edit either copy. Active pages check for updates every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Choose **Compare conflicting versions** to review and combine both drafts.
+3. Edit either copy. Managed profiles wait for change notifications and recheck when the tab resumes. Legacy profiles and fallback mode poll every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Choose **Compare conflicting versions** to review and combine both drafts.
 
 Use **Cancel invitation** to withdraw a pending request. A server restart also expires pending requests. QR images are decoded locally. A profile counts as one device, even when two profiles share a computer.
 
