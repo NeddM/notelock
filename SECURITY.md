@@ -12,3 +12,5 @@ Only the latest alpha receives fixes. This prototype has not been independently 
 - The permanent code grants read and write access. There is no individual device revocation, key recovery or protection against restoration of older snapshots.
 - IndexedDB stores plaintext notes. Local storage retains the key and any pre-migration snapshot. Anyone with access to the profile may read them. Clearing site data removes local access. Keep independent exports.
 - The server can observe timing and sizes. It also delivers the JavaScript, so a compromised server can compromise the client. The loopback service lacks user authentication, rate limiting and per-user quotas.
+
+See the [threat model and upgrade design](docs/threat-model.md) for proposed changes and recovery limits.
