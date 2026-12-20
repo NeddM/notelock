@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0
+
+- Separate persistence and transport from the editor. Keep failed saves visible even if earlier requests finish.
 
 - Import Markdown files and folders with a preview, duplicate detection and collision-safe titles.
 - Use English throughout the interface and guides, including accessible toolbar names.

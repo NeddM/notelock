@@ -1,6 +1,7 @@
 import { readMarkdown, planImport, importBatch } from "/import.js";
 import { icons } from "/icons.js";
-import { load, save, merge, same } from "/model.js";
+import { createController } from "/controller.js";
+import { load, save } from "/model.js";
 import { newCode, connect } from "/sync.js";
 icons();
 document.documentElement.classList.toggle(
@@ -22,8 +23,6 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       "Tiznal is open in another tab. Close it and reload this page.";
     return;
   }
-  const uuid = () => crypto.randomUUID(),
-    writer = uuid();
   let alpha = false;
   const narrow = () => matchMedia("(max-width:600px)").matches;
   const focus = (on) => document.body.classList.toggle("focus", on);
@@ -54,46 +53,56 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   title.onkeydown = (e) => {
     if (e.key === "Enter" && !preview) body.focus();
   };
-  let db = load(),
-    active = db.notes[0]?.id,
-    secret = localStorage.chain,
-    preview = false,
-    busy = false,
-    failed = false;
-  // A missing revision is obsolete only if the other replica has observed it.
-  function persist() {
-    try {
-      save(db);
-      failed = false;
-    } catch {
-      failed = true;
-      status.textContent = "Storage full. Export your changes.";
-    }
-  }
-  const current = () => db.notes.find((x) => x.id === active);
+  const storage = {
+    save,
+    get chain() {
+      return localStorage.chain;
+    },
+    set chain(value) {
+      localStorage.chain = value;
+    },
+  };
+  const state = createController({
+    initial: load(),
+    storage,
+    connect,
+    report(text) {
+      status.textContent = text;
+    },
+    changed(previous) {
+      const old = previous.notes.find((x) => x.id === active);
+      if (!current())
+        active =
+          state.db.notes.find((x) => x.group === old?.group)?.id ||
+          state.db.notes[0]?.id;
+      render(old?.id !== active);
+    },
+    paired() {
+      dialog.close();
+    },
+    invalid() {
+      $("#error").textContent = "Check your code and connection to the server.";
+    },
+  });
+  const { sync } = state;
+  let active = state.db.notes[0]?.id,
+    preview = false;
+  const current = () => state.db.notes.find((x) => x.id === active);
   function edit(add = false, del = false) {
-    const old = add ? null : current();
-    const n = (db.clock[writer] = (db.clock[writer] || 0) + 1);
-    if (old) db.notes = db.notes.filter((x) => x !== old);
-    if (!del) {
-      active = uuid();
-      db.notes.unshift({
-        id: active,
-        group: old?.group || uuid(),
-        w: writer,
-        n,
-        time: Date.now(),
-        title: add ? "" : title.value,
-        text: add ? "" : body.value,
-      });
-    } else active = db.notes[0]?.id;
-    persist();
+    active = state.edit(
+      add ? null : current(),
+      del
+        ? null
+        : { title: add ? "" : title.value, text: add ? "" : body.value },
+    );
     render(add || del);
-    if (!failed)
-      status.textContent = secret
-        ? "Saved locally · Sync pending"
-        : "Saved locally";
   }
+  window.addEventListener("beforeunload", (e) => {
+    if (state.pending || state.failed) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  });
   function render(reset = true) {
     const note = current();
     if (reset) {
@@ -116,7 +125,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       (chars === 1 ? " character" : " characters");
     const nav = $("nav");
     nav.replaceChildren();
-    $("#count").textContent = "NOTES　" + db.notes.length;
+    $("#count").textContent = "NOTES　" + state.db.notes.length;
     $("#name").textContent = title.value || "Untitled";
     $("#date").textContent = new Date(
       note?.time || Date.now(),
@@ -127,11 +136,11 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       year: "numeric",
     });
     const groups = new Map();
-    for (const x of db.notes)
+    for (const x of state.db.notes)
       groups.set(x.group, (groups.get(x.group) || 0) + 1);
     for (const x of alpha
-      ? [...db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
-      : db.notes) {
+      ? [...state.db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
+      : state.db.notes) {
       if (
         !(x.title + " " + x.text)
           .toLowerCase()
@@ -163,7 +172,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     }
     if (!nav.childElementCount) {
       const p = document.createElement("p");
-      p.textContent = db.notes.length
+      p.textContent = state.db.notes.length
         ? "No matches found."
         : "Start typing or select New note.";
       nav.append(p);
@@ -176,7 +185,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     reviewed,
     generation = 0;
   function review() {
-    reviewed = planImport(db, selection);
+    reviewed = planImport(state.db, selection);
     const { notes, duplicates, skipped } = reviewed;
     summary.textContent =
       "Ready to import: " +
@@ -190,8 +199,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         .slice(0, 20)
         .map((n) => n.title)
         .join("\n") + (notes.length > 20 ? "\n…" : "");
-    accept.disabled = !notes.length || failed;
-    if (failed)
+    accept.disabled = !notes.length || state.failed;
+    if (state.failed)
       summary.textContent = "Save or export pending changes before importing.";
   }
   $("#openImport").onclick = () => importer.showModal();
@@ -230,8 +239,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     };
   }
   accept.onclick = () => {
-    if (!selection || failed || reading) return;
-    const plan = planImport(db, selection);
+    if (!selection || state.failed || reading) return;
+    const plan = planImport(state.db, selection);
     if (JSON.stringify(plan) !== JSON.stringify(reviewed)) {
       review();
       summary.textContent =
@@ -241,8 +250,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     if (!plan.notes.length) return;
     let next;
     try {
-      next = importBatch(db, plan);
-      save(next);
+      next = importBatch(state.db, plan);
     } catch (error) {
       summary.textContent =
         error.name === "QuotaExceededError"
@@ -250,14 +258,11 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
           : error.message;
       return;
     }
-    db = next;
-    active = db.notes[0].id;
+    state.commit(next);
+    active = state.db.notes[0].id;
     $("#search").value = "";
     importer.close();
     render();
-    status.textContent = secret
-      ? "Saved locally · Sync pending"
-      : "Saved locally";
     if (narrow()) focus(true);
   };
   $("#add").onclick = () => {
@@ -311,55 +316,14 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  async function sync(candidate = secret, joining = false) {
-    if (!candidate || busy || failed) return;
-    busy = true;
-    try {
-      const { other, push } = await connect(candidate, joining);
-      if (other) {
-        if (!joining && same(db, other)) {
-          status.textContent = "✓ Synced";
-          return;
-        }
-        const old = current();
-        db = merge(db, other);
-        if (!current())
-          active =
-            db.notes.find((x) => x.group === old?.group)?.id || db.notes[0]?.id;
-        persist();
-        if (failed) return;
-        if (old?.id !== active) render();
-        else render(false);
-        if (joining) {
-          localStorage.chain = candidate;
-          secret = candidate;
-          dialog.close();
-        }
-        if (same(db, other)) {
-          status.textContent = "✓ Synced";
-          return;
-        }
-      }
-      const snapshot = JSON.stringify(db);
-      await push(snapshot);
-      if (snapshot === JSON.stringify(db)) status.textContent = "✓ Synced";
-    } catch {
-      if (joining)
-        $("#error").textContent =
-          "Check your code and connection to the server.";
-      else status.textContent = "Pending · Retrying…";
-    } finally {
-      busy = false;
-    }
-  }
   $("#sync").onclick = () => {
-    $("#info").textContent = secret
+    $("#info").textContent = storage.chain
       ? "This permanent code grants access to all your notes. Keep it private and use it only on your own devices."
       : "Create a chain or paste a code from another browser. Joining shares all your local notes with the chain.";
-    $("#create").hidden = $("#join").hidden = !!secret;
-    $("#copy").hidden = !secret;
-    code.readOnly = !!secret;
-    code.value = secret || "";
+    $("#create").hidden = $("#join").hidden = !!storage.chain;
+    $("#copy").hidden = !storage.chain;
+    code.readOnly = !!storage.chain;
+    code.value = storage.chain || "";
     $("#error").textContent = "";
     $("#copy").textContent = "Copy code";
     if (!dialog.open) dialog.showModal();
@@ -371,13 +335,13 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     $("#copy").textContent = "Copied";
   };
   $("#create").onclick = () => {
-    secret = newCode();
-    localStorage.chain = secret;
+    storage.chain = newCode();
+
     $("#sync").onclick();
     sync();
   };
   $("#join").onclick = () => sync(code.value.trim(), true);
-  status.textContent = secret ? "Connecting…" : "Only in this browser";
+  status.textContent = storage.chain ? "Connecting…" : "Only in this browser";
   render();
   sync();
   setInterval(() => sync(), 2000);

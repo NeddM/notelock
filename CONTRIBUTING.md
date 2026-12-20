@@ -14,7 +14,7 @@ The browser test starts an isolated server on port 14173 with temporary storage.
 
 ## Code map
 
-- public/app.js handles the editor, tab lock and sync scheduling.
+- public/app.js handles the editor and tab lock. public/controller.js coordinates edits, persistence and sync.
 - src/model.ts persists and merges revisions. Preserve the existing local storage keys.
 - public/sync.js handles Web Crypto and conditional HTTP requests.
 - server.js lists the files served to the browser. Add new browser modules there and in public/sw.js. Bump the service worker cache name when assets change.
