@@ -401,3 +401,33 @@ test("wiki links and backlinks navigate in both directions", async (t) => {
   assert.equal(await p.inputValue("#title"), "Home");
   assert.match(await p.locator("#links").innerText(), /Missing note/);
 });
+test("live preview renders tables and code offline with native undo and safe HTML", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(9000);
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.evaluate(() =>
+    globalThis.navigator.serviceWorker.ready.then(() => true),
+  );
+  await p.press("#live", "Space");
+  const editor = p.locator("#paper textarea");
+  const sample =
+    "| A | B |\n|---|---|\n| 1 | 2 |\n\n~~~js\nlet a = 1\n~~~\n\n<img src='x' onerror='alert(1)'><script>bad()</script>\n\n";
+  await p.keyboard.insertText(sample);
+  await p.waitForSelector("article table td");
+  assert.match(await p.locator("article pre code").textContent(), /let a/);
+  assert.equal(await p.locator("article img,article script").count(), 0);
+  await editor.press("End");
+  await editor.press("Enter");
+  await p.keyboard.type("Extra");
+  await editor.press(process.platform === "darwin" ? "Meta+z" : "Control+z");
+  assert(!(await editor.inputValue()).includes("Extra"));
+  await p.waitForSelector('output:has-text("Saved locally")');
+  await p.context().setOffline(true);
+  await p.reload();
+  await p.waitForSelector("article table");
+  await p.click("#live");
+  assert(await p.locator("article").isHidden());
+  assert((await editor.inputValue()).includes("~~~js"));
+});
