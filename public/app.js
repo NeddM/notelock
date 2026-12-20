@@ -1,7 +1,7 @@
 import { readMarkdown, planImport, importBatch } from "/import.js";
 import { icons } from "/icons.js";
 import { createController } from "/controller.js";
-import { load, save } from "/model.js";
+import { openStorage } from "/storage.js";
 import { newCode, connect } from "/sync.js";
 icons();
 document.documentElement.classList.toggle(
@@ -22,6 +22,17 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     document.body.textContent =
       "Tiznal is open in another tab. Close it and reload this page.";
     return;
+  }
+  let storage;
+  document.body.inert = true;
+  try {
+    storage = await openStorage();
+  } catch {
+    document.body.textContent =
+      "Cannot open the local collection. Check storage permissions and free space, then reload. Do not clear site data.";
+    return;
+  } finally {
+    document.body.inert = false;
   }
   let alpha = false;
   const narrow = () => matchMedia("(max-width:600px)").matches;
@@ -53,17 +64,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   title.onkeydown = (e) => {
     if (e.key === "Enter" && !preview) body.focus();
   };
-  const storage = {
-    save,
-    get chain() {
-      return localStorage.chain;
-    },
-    set chain(value) {
-      localStorage.chain = value;
-    },
-  };
   const state = createController({
-    initial: load(),
+    initial: storage.initial,
     storage,
     connect,
     report(text) {
