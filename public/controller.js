@@ -35,6 +35,19 @@ export function createController({
     });
     return tail;
   }
+  // External batches become visible only after a successful transaction.
+  async function atomic(next) {
+    if (failed || pending)
+      throw Error("Wait for a successful save before importing.");
+    pending++;
+    try {
+      await storage.save(next);
+      db = next;
+      report(local());
+    } finally {
+      pending--;
+    }
+  }
   function edit(old, fields) {
     const n = (db.clock[writer] || 0) + 1;
     const notes = db.notes.filter((x) => x !== old);
@@ -93,6 +106,7 @@ export function createController({
     get saved() {
       return tail;
     },
+    atomic,
     commit,
     edit,
     sync,

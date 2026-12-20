@@ -4,11 +4,13 @@ import { randomUUID } from "node:crypto";
 const dir = process.env.DATA_DIR || "data";
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const files = {
+  "/archive.js": "public/archive.js",
   "/storage.js": "public/storage.js",
   "/tiznal.svg": "public/tiznal.svg",
   "/": "public/index.html",
   "/style.css": "public/style.css",
   "/app.js": "public/app.js",
+  "/fflate.js": "node_modules/fflate/esm/browser.js",
   "/controller.js": "public/controller.js",
   "/import.js": "public/import.js",
   "/icons.js": "public/icons.js",
