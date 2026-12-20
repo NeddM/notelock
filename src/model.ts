@@ -1,4 +1,6 @@
 export interface Note {
+  folder?: { id: string; name: string }[];
+  tags?: string[];
   group: string;
   title: string;
   text: string;

@@ -471,3 +471,46 @@ aside > .line button {
     flex-wrap: wrap;
   }
 }
+.filters,
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filters select,
+#organizer input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+#organizer label {
+  display: block;
+  margin: 20px 0;
+}
+#organizer input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+#organizeError {
+  color: var(--accent);
+}
+#organize {
+  display: block;
+  margin-left: auto;
+  max-width: 48%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent);
+  font-size: 13px;
+}
+#organize:disabled {
+  opacity: 0.55;
+}

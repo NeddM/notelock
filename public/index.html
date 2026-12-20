@@ -24,6 +24,10 @@
           aria-label="Search notes"
         /><kbd>⌘ K</kbd></label
       >
+      <div class="filters">
+        <select id="folderFilter" aria-label="Filter by folder"></select
+        ><select id="tagFilter" aria-label="Filter by tag"></select>
+      </div>
       <div class="line">
         <small id="count"></small
         ><button id="openImport" title="Import Markdown">Import</button
@@ -53,7 +57,10 @@
       </section>
       <div id="paper">
         <button id="compare" hidden>Compare conflicting versions</button>
-        <div id="date"></div>
+        <div class="meta">
+          <div id="date"></div>
+          <button id="organize" title="Organize note">Folder &amp; tags</button>
+        </div>
         <input id="title" placeholder="Untitled" aria-label="Title" />
         <div id="tools" role="toolbar" aria-label="Markdown formatting">
           <button data-wrap="**" aria-label="Bold" title="Bold (⌘ B)">
@@ -180,6 +187,27 @@
       <div class="line">
         <button id="cancelMerge">Cancel</button
         ><button class="primary" id="resolve">Replace both versions</button>
+      </div>
+    </dialog>
+    <dialog id="organizer" aria-labelledby="organizeTitle">
+      <h2 id="organizeTitle">Organize note</h2>
+      <label
+        >Folder path<input
+          id="path"
+          list="paths"
+          placeholder="Projects / Research" /></label
+      ><datalist id="paths"></datalist>
+      <label
+        ><input id="whole" type="checkbox" /> Rename or move the entire current
+        folder</label
+      >
+      <label
+        >Tags, separated by commas<input id="tags" placeholder="reading, work"
+      /></label>
+      <p role="alert" id="organizeError"></p>
+      <div class="line">
+        <form method="dialog"><button>Cancel</button></form>
+        <button class="primary" id="apply">Save changes</button>
       </div>
     </dialog>
     <script type="module" src="/app.js"></script>

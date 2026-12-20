@@ -90,3 +90,19 @@ Read the linked issue and its dependencies before starting. Comment with your pr
 Move unfinished work to a later milestone explicitly. Keep compatibility and recovery tests green before tagging a release. Report suspected security problems [privately](SECURITY.md).
 
 See the [contribution guide](CONTRIBUTING.md) for local setup and test commands.
+
+## Planned exploration — interactive idea map
+
+[Track the note graph in #47](https://github.com/NeddM/tiznal/issues/47). This depends on [wiki links and backlinks](https://github.com/NeddM/tiznal/issues/16). No release date is assigned yet.
+
+Each node represents a note. A line connects two notes when one links to the other. A global view will show the whole collection, while a local view will show the neighborhood of a selected idea. Selecting a node will open the note. Search, folder and tag filters, zoom, keyboard navigation and a list alternative will support exploration offline.
+
+For example, the shared field observation below connects two projects in different folders.
+
+```mermaid
+graph LR
+  A[Coastal survey] --> B[Heron sighting]
+  C[Photography project] --> B
+  B --> D[Migration patterns]
+  C --> E[Lens tests]
+```
