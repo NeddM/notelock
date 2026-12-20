@@ -4,7 +4,10 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import assert from "node:assert/strict";
-test("dos navegadores y conflicto offline", async (t) => {
+import alpha from "./fixtures/v0.2.0-alpha.json" with { type: "json" };
+
+const origin = "http://127.0.0.1:14173";
+async function launch(t) {
   const dir = fs.mkdtempSync(os.tmpdir() + "/ink-");
   const server = spawn(process.execPath, ["server.js"], {
     env: { ...process.env, PORT: "14173", DATA_DIR: dir },
@@ -23,11 +26,16 @@ test("dos navegadores y conflicto offline", async (t) => {
       "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
   });
   t.after(() => browser.close());
+  return { browser, dir };
+}
+
+test("dos navegadores y conflicto offline", async (t) => {
+  const { browser, dir } = await launch(t);
   const [a, b] = await Promise.all([browser.newPage(), browser.newPage()]);
   for (const p of [a, b]) {
     p.setDefaultTimeout(9000);
     p.on("pageerror", console.error);
-    await p.goto("http://127.0.0.1:14173/");
+    await p.goto(origin);
     await p.locator("output").filter({ hasText: /\S/ }).waitFor();
   }
   const synced = (p) => p.waitForSelector('output:has-text("Sincronizado")');
@@ -76,4 +84,64 @@ test("dos navegadores y conflicto offline", async (t) => {
   for (const p of [a, b])
     for (const x of ["A", "B"])
       await p.waitForSelector('nav:has-text("rama ' + x + '")');
+});
+
+// Synthetic profile. The encrypted packet was produced by public/sync.js
+// at tag v0.2.0-alpha. Keep it fixed across wire format migrations.
+test("alpha profile survives a stale write, duplicate delivery and reload", async (t) => {
+  const { browser, dir } = await launch(t);
+  const file = dir + "/" + alpha.path.split("/").pop();
+  fs.writeFileSync(file, JSON.stringify(alpha.snapshot));
+  const page = await browser.newPage({
+    serviceWorkers: "block",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin,
+          localStorage: [
+            { name: "ink", value: JSON.stringify(alpha.profile) },
+            { name: "chain", value: alpha.chain },
+          ],
+        },
+      ],
+    },
+  });
+  page.setDefaultTimeout(15000);
+  const writes = [];
+  page.on("response", (response) => {
+    if (response.request().method() === "PUT") writes.push(response.status());
+  });
+  // Another client republishes the same snapshot between GET and PUT.
+  let interveningStatus;
+  await page.route("**/sync/*", async (route) => {
+    const req = route.request();
+    if (req.method() === "PUT" && interveningStatus === undefined) {
+      const competing = await page.request.put(req.url(), {
+        headers: { "X-Ink": "1", "If-Match": alpha.snapshot.rev },
+        data: alpha.snapshot.body,
+      });
+      interveningStatus = competing.status();
+    }
+    await route.continue();
+  });
+  const check = async () => {
+    await page.locator("output").filter({ hasText: "Sincronizado" }).waitFor();
+    const { origins } = await page.context().storageState();
+    const state = Object.fromEntries(
+      origins
+        .find((x) => x.origin === origin)
+        .localStorage.map(({ name, value }) => [name, value]),
+    );
+    assert.equal(state.chain, alpha.chain);
+    assert.deepEqual(JSON.parse(state.ink), alpha.merged);
+    assert.equal(await page.locator("nav button").count(), 2);
+  };
+  await page.goto(origin);
+  await check();
+  assert.equal(interveningStatus, 204);
+  assert.deepEqual(writes, [409, 204]);
+  await page.reload();
+  await check();
+  assert.deepEqual(writes, [409, 204]);
 });
