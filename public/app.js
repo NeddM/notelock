@@ -141,6 +141,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     const groups = new Map();
     for (const x of state.db.notes)
       groups.set(x.group, (groups.get(x.group) || 0) + 1);
+    $("#compare").hidden = !(groups.get(note?.group) > 1);
     for (const x of alpha
       ? [...state.db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
       : state.db.notes) {
@@ -281,6 +282,42 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     if (narrow()) focus(true);
     edit(true);
     title.focus();
+  };
+  const conflict = $("#conflict");
+  $("#cancelMerge").onclick = () => conflict.close();
+  $("#compare").onclick = () => {
+    const left = current();
+    const right = state.db.notes.find(
+      (n) => n.group === left.group && n !== left,
+    );
+    if (!right) return;
+    for (const [side, entry] of [
+      ["#left", left],
+      ["#right", right],
+    ]) {
+      $(side).textContent = (entry.title || "Untitled") + "\n\n" + entry.text;
+    }
+    $("#draftTitle").value = left.title;
+    $("#draft").value = left.text + "\n\n" + right.text;
+    $("#compareError").textContent = "";
+    conflict.showModal();
+    $("#resolve").onclick = async () => {
+      if (!confirm("Replace the two displayed versions with this draft?"))
+        return;
+      $("#resolve").disabled = true;
+      try {
+        active = await state.replaceVersions([left, right], {
+          title: $("#draftTitle").value,
+          text: $("#draft").value,
+        });
+        conflict.close();
+        render();
+      } catch (error) {
+        $("#compareError").textContent = error.message;
+      } finally {
+        $("#resolve").disabled = false;
+      }
+    };
   };
   const recovery = $("#recovery");
   $("#trash").onclick = () => openRecovery();

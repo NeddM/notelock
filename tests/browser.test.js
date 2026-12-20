@@ -48,14 +48,14 @@ test("two browsers preserve conflicting offline edits", async (t) => {
   };
   await checkToolbar();
   await a.fill("#title", "Private");
-  await a.fill("textarea", "**first**");
+  await a.fill("#paper textarea", "**first**");
   await a.click("#theme");
   await a.click("#theme");
   if (process.env.UI_CAPTURE)
     await a.screenshot({ path: process.env.UI_CAPTURE });
   await a.setViewportSize({ width: 390, height: 790 });
   await a.click("nav button");
-  assert(await a.isVisible("textarea"));
+  assert(await a.isVisible("#paper textarea"));
   await checkToolbar();
   await a.click("#panel");
   await a.setViewportSize({ width: 1280, height: 720 });
@@ -82,11 +82,11 @@ test("two browsers preserve conflicting offline edits", async (t) => {
   await b.click("#mode");
   await b.waitForSelector("article strong");
   await b.click("#mode");
-  await b.fill("textarea", "second");
+  await b.fill("#paper textarea", "second");
   await a.waitForSelector('nav:has-text("second")');
   for (const p of [a, b]) await p.context().setOffline(true);
-  await a.fill("textarea", "branch A");
-  await b.fill("textarea", "branch B");
+  await a.fill("#paper textarea", "branch A");
+  await b.fill("#paper textarea", "branch B");
   await a
     .locator("output")
     .filter({ hasText: /Saved locally|Pending/ })
@@ -102,6 +102,15 @@ test("two browsers preserve conflicting offline edits", async (t) => {
   for (const p of [a, b])
     for (const x of ["A", "B"])
       await p.waitForSelector('nav:has-text("branch ' + x + '")');
+  await a.click("#compare");
+  await a.click("#cancelMerge");
+  assert.equal(await a.locator("nav button").count(), 2);
+  await a.click("#compare");
+  await a.fill("#draft", "Merged result");
+  a.once("dialog", (d) => d.accept());
+  await a.click("#resolve");
+  await b.waitForSelector('nav:has-text("Merged result")');
+  assert.equal(await b.locator("nav button").count(), 1);
 });
 
 // Synthetic profile. The encrypted packet was produced by public/sync.js
@@ -201,7 +210,7 @@ test("preview, cancel, import a vault offline and sync after reconnect", async (
     .waitFor();
   await a.reload();
   await a.waitForSelector('nav:has-text("Work / Guide")');
-  assert.equal(await a.inputValue("textarea"), "**Welcome**");
+  assert.equal(await a.inputValue("#paper textarea"), "**Welcome**");
   assert.equal(await a.locator("nav button").count(), 1);
   await a.context().setOffline(false);
   await a.click("#sync");
@@ -214,7 +223,7 @@ test("preview, cancel, import a vault offline and sync after reconnect", async (
   await b.fill("#code", await a.inputValue("#code"));
   await b.click("#join");
   await b.waitForSelector('nav:has-text("Work / Guide")');
-  assert.equal(await b.inputValue("textarea"), "**Welcome**");
+  assert.equal(await b.inputValue("#paper textarea"), "**Welcome**");
 });
 
 test("restore a portable ZIP in a clean browser and reject corruption", async (t) => {
@@ -229,7 +238,7 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
   for (const note of notes) {
     await a.click("#add");
     await a.fill("#title", note.title);
-    await a.fill("textarea", note.text);
+    await a.fill("#paper textarea", note.text);
   }
   a.on("dialog", (d) => d.accept());
   const downloading = a.waitForEvent("download");
@@ -251,7 +260,7 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
   for (const [i, note] of notes.reverse().entries()) {
     await b.locator("nav button").nth(i).click();
     assert.equal(await b.inputValue("#title"), note.title);
-    assert.equal(await b.inputValue("textarea"), note.text);
+    assert.equal(await b.inputValue("#paper textarea"), note.text);
   }
   bytes[bytes.indexOf("Café")] = 0;
   fs.writeFileSync(file, bytes);
@@ -306,15 +315,15 @@ test("restore a previous version after reload and keep the replaced text", async
   p.on("dialog", (d) => d.accept());
   await p.goto(origin);
   await p.waitForSelector("output");
-  await p.fill("textarea", "Earlier");
-  await p.fill("textarea", "Later");
+  await p.fill("#paper textarea", "Earlier");
+  await p.fill("#paper textarea", "Later");
   await p.waitForSelector('output:has-text("Saved locally")');
   await p.reload();
   await p.click("#history");
   await p.click("#items summary");
   await p.click('#items button:has-text("Restore")');
   await p.waitForSelector("#recovery", { state: "hidden" });
-  assert.equal(await p.inputValue("textarea"), "Earlier");
+  assert.equal(await p.inputValue("#paper textarea"), "Earlier");
   await p.click("#history");
   assert.equal(await p.locator("#items pre").first().textContent(), "Later");
 });
