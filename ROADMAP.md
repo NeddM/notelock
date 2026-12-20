@@ -1,10 +1,10 @@
 # Tiznal roadmap
 
-The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.6.0) supports offline Markdown editing and encrypted sync between browser profiles. New chains support approved invitations and device revocation. Local encryption is opt-in. See [security limitations](SECURITY.md).
+The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.7.0) supports offline Markdown editing and encrypted sync between browser profiles. New chains support approved invitations and device revocation. Local encryption is opt-in. See [security limitations](SECURITY.md).
 
 ## Start here
 
-The next milestone is **v0.7.0**. Start with authenticated private deployments and incremental sync. The [interactive idea map](#planned-exploration--interactive-idea-map) is a separate proposal built on the wiki links introduced in 0.5.0.
+The next scheduled milestone is **v0.8.0**. Physical-device testing of private sync remains open. The [interactive idea map](#planned-exploration--interactive-idea-map) is a separate proposal built on the wiki links introduced in 0.5.0.
 
 - [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, independently testable changes.
 - [Help wanted](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.
@@ -60,9 +60,13 @@ Prove authenticated incremental sync on a private deployment under intermittent 
 
 - [#22 Sync incremental updates and measure transfer cost](https://github.com/NeddM/tiznal/issues/22)
 - [#23 Add authenticated self-hosting for Podman and Docker](https://github.com/NeddM/tiznal/issues/23)
+- [#60 Verify browser sync over private HTTPS](https://github.com/NeddM/tiznal/issues/60)
+- [#24 Use change notifications with backoff and polling fallback](https://github.com/NeddM/tiznal/issues/24)
+
+#### Follow-up work outside the release
+
 - [#57 Validate two physical devices](https://github.com/NeddM/tiznal/issues/57)
 - [#58 Specify standalone Relay compatibility](https://github.com/NeddM/tiznal/issues/58)
-- [#24 Use change notifications with backoff and polling fallback](https://github.com/NeddM/tiznal/issues/24)
 
 ### [v0.8.0 · Desktop preview](https://github.com/NeddM/tiznal/milestone/6)
 
@@ -108,3 +112,33 @@ graph LR
   B --> D[Migration patterns]
   C --> E[Lens tests]
 ```
+
+## Community backlog
+
+These proposals have no assigned release date.
+
+- [#61 Sync status and manual retry](https://github.com/NeddM/tiznal/issues/61)
+- [#62 Camera pairing](https://github.com/NeddM/tiznal/issues/62)
+- [#63 Migration assistance](https://github.com/NeddM/tiznal/issues/63)
+- [#64 Add a keyboard command palette](https://github.com/NeddM/tiznal/issues/64)
+- [#65 Create and reuse Markdown note templates](https://github.com/NeddM/tiznal/issues/65)
+- [#66 Navigate daily notes with a calendar](https://github.com/NeddM/tiznal/issues/66)
+- [#67 Support advanced local search filters and operators](https://github.com/NeddM/tiznal/issues/67)
+- [#68 Autocomplete wiki links while typing](https://github.com/NeddM/tiznal/issues/68)
+- [#69 Open notes in multiple editor tabs](https://github.com/NeddM/tiznal/issues/69)
+- [#70 Design an infinite canvas for notes and ideas](https://github.com/NeddM/tiznal/issues/70)
+- [#71 Render Mermaid diagrams in Markdown previews](https://github.com/NeddM/tiznal/issues/71)
+- [#72 Render inline and block mathematics offline](https://github.com/NeddM/tiznal/issues/72)
+- [#73 Link to specific blocks within notes](https://github.com/NeddM/tiznal/issues/73)
+- [#74 Lock encrypted profiles after inactivity](https://github.com/NeddM/tiznal/issues/74)
+- [#75 Evaluate WebAuthn for optional local vault unlock](https://github.com/NeddM/tiznal/issues/75)
+- [#76 Provide encrypted portable backups](https://github.com/NeddM/tiznal/issues/76)
+- [#77 Show a privacy-preserving device activity history](https://github.com/NeddM/tiznal/issues/77)
+- [#79 Manage independent vaults in one browser profile](https://github.com/NeddM/tiznal/issues/79)
+- [#80 Publish versioned Relay images to GitHub Container Registry](https://github.com/NeddM/tiznal/issues/80)
+- [#81 Guide administrators through first-time installation](https://github.com/NeddM/tiznal/issues/81)
+- [#82 Design a restricted Relay administration panel](https://github.com/NeddM/tiznal/issues/82)
+- [#83 Monitor Relay storage and capacity](https://github.com/NeddM/tiznal/issues/83)
+- [#84 Schedule and verify automated Relay backups](https://github.com/NeddM/tiznal/issues/84)
+- [#85 Ship a Docker Compose deployment example](https://github.com/NeddM/tiznal/issues/85)
+- [#86 Ship a Podman Quadlet deployment example](https://github.com/NeddM/tiznal/issues/86)

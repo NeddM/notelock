@@ -11,7 +11,25 @@ const devices = relay(
   Date.now,
   process.env.TIZNAL_PRIVATE === "1" ? 16 : Infinity,
 );
+const watchers = new Map();
+function watch(group, res, end) {
+  const listeners = watchers.get(group) || new Set();
+  if (listeners.size >= 64) return end(429);
+  watchers.set(group, listeners);
+  const finish = () => end(200, JSON.stringify({ changed: true }));
+  const timer = setTimeout(
+    () => end(200, JSON.stringify({ changed: false })),
+    20000,
+  );
+  listeners.add(finish);
+  res.once("close", () => {
+    clearTimeout(timer);
+    listeners.delete(finish);
+    if (!listeners.size) watchers.delete(group);
+  });
+}
 const files = {
+  "/schedule.js": "public/schedule.js",
   "/qr.js": "node_modules/qrcode-generator/dist/qrcode.mjs",
   "/scan.js": "node_modules/jsqr/dist/jsQR.js",
   "/pairing.js": "public/pairing.js",
@@ -79,6 +97,7 @@ function privateServer() {
 }
 async function handle(req, res) {
   const end = (status, body = "") => {
+    if (res.writableEnded || res.destroyed) return;
     res.writeHead(status);
     res.end(body);
   };
@@ -99,8 +118,17 @@ async function handle(req, res) {
         message += chunk;
         if (message.length > 6500000) return end(413);
       }
-      const result = devices(JSON.parse(message));
+      const input = JSON.parse(message);
+      const result = devices(input);
+      if (
+        result.rev &&
+        ["approve", "rotate", "write", "patch"].includes(input.action)
+      ) {
+        for (const finish of watchers.get(input.group) || []) finish();
+      }
       res.setHeader("Content-Type", "application/json");
+      if (input.action === "watch" && result.changed === false)
+        return watch(input.group, res, end);
       return end(result.status || 200, JSON.stringify(result));
     }
     if (Object.hasOwn(files, path) && req.method === "GET") {
@@ -150,4 +178,8 @@ server.listen(port, host, () =>
   ),
 );
 
-process.on("SIGTERM", () => server.close());
+process.on("SIGTERM", () => {
+  server.close();
+  for (const listeners of watchers.values())
+    for (const finish of listeners) finish();
+});

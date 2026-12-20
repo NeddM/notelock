@@ -16,3 +16,9 @@ Run `node --test tests/incremental.test.js` with Node 22. The test uses a tempor
 | 10,000 | 2,873,433 | 275 | 5,746,394 | 984 | 785 |
 
 Real transfers depend on note length, identifier sizes and the number of writers in the clock. Full checkpoints still incur the full collection cost.
+
+## Change notifications
+
+After sync, a managed client sends an authenticated watch request for the confirmed revision. The relay responds immediately if it changed, otherwise it holds the request for up to 20 seconds. Each response triggers a fresh revision check. The notification carries no note content. Up to 64 requests per chain may wait at once.
+
+Saving locally, resuming a tab or coming online interrupts the wait. If the transport drops notifications, a 25-second deadline forces a recheck. Failed watches fall back to two-second polling for one minute. Transient sync failures use randomized exponential delays capped at 30 seconds. Legacy profiles continue polling. The table above measures individual polls and excludes watch traffic.

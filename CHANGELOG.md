@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.0
+
+- Transfer encrypted changes between managed profiles and recover from a checkpoint after missed updates.
+- Serve a private HTTPS origin on Docker or Podman. Test two isolated browser profiles against both runtimes.
+- Wait for change notifications with periodic revision checks, bounded retries and polling fallback.
+- Update all managed profiles together. Back up before changing origins. Physical-device verification is pending.
+
 ## v0.6.0
 
 - Encrypt a browser profile with a passphrase and unlock it offline. Keep independent backups. ZIP exports remain plaintext.

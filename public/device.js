@@ -57,12 +57,12 @@ async function unwrap(profile, envelope) {
     await crypto.subtle.decrypt({ name: rsa.name }, key, decode(envelope)),
   );
 }
-export async function call({ group, token }, action, fields = {}) {
+export async function call({ group, token }, action, fields = {}, signal) {
   const response = await fetch("/devices", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Ink": "1" },
     body: JSON.stringify({ group, token, action, ...fields }),
-    signal: AbortSignal.timeout(8000),
+    signal: signal || AbortSignal.timeout(8000),
   });
   if (!response.ok)
     throw Object.assign(
@@ -201,4 +201,11 @@ export async function rotate(profile, target = null) {
     envelopes,
     body: await seal(raw, JSON.stringify(snapshot)),
   });
+}
+
+export async function watch(code, signal) {
+  const profile = JSON.parse(code);
+  if (cache?.token !== profile.token || cache.group !== profile.group)
+    throw Error();
+  await call(profile, "watch", { rev: cache.rev }, signal);
 }
