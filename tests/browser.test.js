@@ -28,7 +28,7 @@ test("dos navegadores y conflicto offline", async (t) => {
     p.setDefaultTimeout(9000);
     p.on("pageerror", console.error);
     await p.goto("http://127.0.0.1:14173/");
-    await p.waitForFunction(() => document.querySelector("output").textContent);
+    await p.locator("output").filter({ hasText: /\S/ }).waitFor();
   }
   const synced = (p) => p.waitForSelector('output:has-text("Sincronizado")');
   await a.fill("#title", "Privada");
