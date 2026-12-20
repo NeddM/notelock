@@ -159,3 +159,47 @@ test("alpha profile survives a stale write, duplicate delivery and reload", asyn
   await check();
   assert.deepEqual(writes, [409, 204]);
 });
+
+test("preview, cancel, import a vault offline and sync after reconnect", async (t) => {
+  const { browser, dir } = await launch(t);
+  const folder = dir + "/Vault";
+  fs.mkdirSync(folder + "/Work", { recursive: true });
+  fs.mkdirSync(folder + "/.obsidian");
+  fs.writeFileSync(folder + "/Work/Guide.md", "**Welcome**");
+  fs.writeFileSync(folder + "/.obsidian/hidden.md", "Hidden");
+  fs.writeFileSync(folder + "/photo.png", "Ignored");
+  const a = await browser.newPage();
+  a.setDefaultTimeout(12000);
+  await a.goto(origin);
+  await a.waitForSelector("output");
+  await a.evaluate(() =>
+    globalThis.navigator.serviceWorker.ready.then(() => true),
+  );
+  await a.context().setOffline(true);
+  const select = async () => {
+    await a.click("#openImport");
+    await a.setInputFiles("#folder", folder);
+    await a.waitForSelector('#titles:has-text("Work / Guide")');
+  };
+  await select();
+  await a.click("#cancelImport");
+  assert.equal(await a.locator("nav button").count(), 0);
+  await select();
+  await a.click("#accept");
+  await a.reload();
+  await a.waitForSelector('nav:has-text("Work / Guide")');
+  assert.equal(await a.inputValue("textarea"), "**Welcome**");
+  assert.equal(await a.locator("nav button").count(), 1);
+  await a.context().setOffline(false);
+  await a.click("#sync");
+  await a.click("#create");
+  await a.waitForSelector('output:has-text("Synced")');
+  const b = await browser.newPage();
+  b.setDefaultTimeout(12000);
+  await b.goto(origin);
+  await b.click("#sync");
+  await b.fill("#code", await a.inputValue("#code"));
+  await b.click("#join");
+  await b.waitForSelector('nav:has-text("Work / Guide")');
+  assert.equal(await b.inputValue("textarea"), "**Welcome**");
+});

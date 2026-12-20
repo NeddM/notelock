@@ -375,3 +375,31 @@ p {
     padding: 4px;
   }
 }
+#openImport {
+  margin-left: auto;
+  color: var(--accent);
+}
+#sort {
+  margin-left: 0;
+}
+#importDialog .line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#chooseFiles,
+#chooseFolder {
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+#accept:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#titles {
+  max-height: 24vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#titles:empty {
+  display: none;
+}

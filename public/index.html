@@ -26,6 +26,7 @@
       >
       <div class="line">
         <small id="count"></small
+        ><button id="openImport" title="Import Markdown">Import</button
         ><button id="sort" title="Sort by title" data-icon="sort"></button>
       </div>
       <nav aria-label="Notes"></nav>
@@ -36,14 +37,11 @@
     </aside>
     <main>
       <section>
-        <button
-          id="panel"
-          title="Toggle sidebar"
-          data-icon="panel"
-        ></button
+        <button id="panel" title="Toggle sidebar" data-icon="panel"></button
         ><span id="crumb">My notes</span><i data-icon="right"></i
         ><strong id="name"></strong>
-        <button id="mode" aria-label="Preview" data-icon="eye"><span>Preview</span></button
+        <button id="mode" aria-label="Preview" data-icon="eye">
+          <span>Preview</span></button
         ><button id="download" data-icon="down" title="Export .md"></button
         ><button id="remove" data-icon="trash" title="Delete note"></button>
       </section>
@@ -51,22 +49,54 @@
         <div id="date"></div>
         <input id="title" placeholder="Untitled" aria-label="Title" />
         <div id="tools" role="toolbar" aria-label="Markdown formatting">
-          <button data-wrap="**" aria-label="Bold" title="Bold (⌘ B)"><b>B</b></button
-          ><button data-wrap="*" aria-label="Italic" title="Italic (⌘ I)"><em>I</em></button
-          ><button data-wrap="~~" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+          <button data-wrap="**" aria-label="Bold" title="Bold (⌘ B)">
+            <b>B</b></button
+          ><button data-wrap="*" aria-label="Italic" title="Italic (⌘ I)">
+            <em>I</em></button
+          ><button
+            data-wrap="~~"
+            aria-label="Strikethrough"
+            title="Strikethrough"
+          >
+            <s>S</s>
+          </button>
           <hr />
-          <button data-prefix="# " aria-label="Heading 1" title="Heading 1">H₁</button
-          ><button data-prefix="## " aria-label="Heading 2" title="Heading 2">H₂</button>
+          <button data-prefix="# " aria-label="Heading 1" title="Heading 1">
+            H₁</button
+          ><button data-prefix="## " aria-label="Heading 2" title="Heading 2">
+            H₂
+          </button>
           <hr />
-          <button data-prefix="- " aria-label="List" title="List" data-icon="list"></button
-          ><button data-prefix="- [ ] " aria-label="Task" title="Task" data-icon="check"></button
-          ><button data-prefix="> " aria-label="Quote" title="Quote" data-icon="quote"></button>
+          <button
+            data-prefix="- "
+            aria-label="List"
+            title="List"
+            data-icon="list"
+          ></button
+          ><button
+            data-prefix="- [ ] "
+            aria-label="Task"
+            title="Task"
+            data-icon="check"
+          ></button
+          ><button
+            data-prefix="> "
+            aria-label="Quote"
+            title="Quote"
+            data-icon="quote"
+          ></button>
           <hr />
-          <button data-wrap="&#96;" aria-label="Code" title="Code" data-icon="code"></button
+          <button
+            data-wrap="&#96;"
+            aria-label="Code"
+            title="Code"
+            data-icon="code"
+          ></button
           ><button
             data-wrap="["
             data-end="](https://)"
-            aria-label="Link" title="Link"
+            aria-label="Link"
+            title="Link"
             data-icon="link"
           ></button>
         </div>
@@ -93,6 +123,29 @@
       /><button id="join">Join and merge notes</button
       ><button id="copy">Copy code</button>
       <p id="error" role="alert"></p>
+    </dialog>
+    <dialog id="importDialog" aria-labelledby="importHeading">
+      <h2 id="importHeading">Import Markdown</h2>
+      <p>
+        Select Markdown files, an Obsidian vault or a Joplin Markdown export
+        folder. Hidden files and attachments are skipped.
+      </p>
+      <p>
+        Imported notes are saved locally and shared with your sync chain if
+        connected. Existing notes are never overwritten.
+      </p>
+      <div class="line">
+        <button id="chooseFiles">Choose files</button
+        ><button id="chooseFolder">Choose folder</button>
+      </div>
+      <input type="file" id="files" multiple accept=".md,.markdown" hidden />
+      <input type="file" id="folder" webkitdirectory multiple hidden />
+      <p id="summary" role="status"></p>
+      <pre id="titles"></pre>
+      <div class="line">
+        <button id="cancelImport">Cancel</button
+        ><button class="primary" id="accept" disabled>Import notes</button>
+      </div>
     </dialog>
     <script type="module" src="/app.js"></script>
   </body>

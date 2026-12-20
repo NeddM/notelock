@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Import Markdown files and folders with a preview, duplicate detection and collision-safe titles.
+- Use English throughout the interface and guides, including accessible toolbar names.
+- Compile the shared note model with strict TypeScript before startup and testing.
+
 The project is now Tiznal. Existing browser profiles and sync chains continue to work at the same origin.
 
 ## v0.2.0-alpha
