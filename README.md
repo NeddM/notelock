@@ -25,7 +25,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Keep the same host and port to acc
 
 1. Write a sample note. Choose **Sync → Create chain**. Wait for **Synced** and copy the code privately.
 2. Open the same URL in another browser profile on this computer. Choose **Sync**, paste the code and select **Join and merge notes**. This shares **all** local notes in that profile with the chain.
-3. Edit either copy. Active pages check for updates every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Compare both versions before manually discarding either one.
+3. Edit either copy. Active pages check for updates every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Choose **Compare conflicting versions** to review and combine both drafts.
 
 ## Import notes
 
@@ -62,7 +62,13 @@ The [SpiderNotes sync guarantees](https://github.com/MastMind/SpiderNotes/blob/m
 
 [Contribute](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 
+## Upgrading from an earlier build
+
+Keep the same host, port and profile. Save an independent copy of important text before upgrading. Close old tabs and reload twice if the offline cache serves the previous interface. The first launch verifies the IndexedDB snapshot and leaves the legacy data untouched. Older clients in this profile cannot see newer local changes. Do not switch back and forth.
+
 ## Portable backups
+
+[Backup design and step-by-step recovery drill](docs/backups.md)
 
 Select **Backup ZIP** to download active notes and conflict versions as **unencrypted** Markdown files and a versioned manifest. Numbered paths keep duplicate or unsafe titles out of filenames. Keep the original ZIP unchanged. Extract a separate copy for use with other editors.
 

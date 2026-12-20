@@ -257,6 +257,10 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
   await b.waitForSelector("nav button:nth-child(2)");
   await b.reload();
   await b.waitForSelector("nav button:nth-child(2)");
+  assert.equal(await b.locator("nav button").count(), 2);
+  await b.click("#sync");
+  assert.equal(await b.inputValue("#code"), "");
+  await b.click("#close");
   for (const [i, note] of notes.reverse().entries()) {
     await b.locator("nav button").nth(i).click();
     assert.equal(await b.inputValue("#title"), note.title);

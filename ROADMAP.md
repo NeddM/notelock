@@ -1,12 +1,12 @@
 # Tiznal roadmap
 
-The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.2.0-alpha) supports offline Markdown editing and encrypted sync between browser profiles. Local notes and the chain code remain in plaintext. See [security limitations](SECURITY.md).
+The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.4.0) supports offline Markdown editing and encrypted sync between browser profiles. Local notes and the chain code remain in plaintext. See [security limitations](SECURITY.md).
 
 ## Start here
 
-The next milestone is **v0.3.0**. Start with the tooling and compatibility tests in parallel. Once both pass, migrate the note model, then isolate the editor controller. English documentation and accessibility work can proceed alongside them.
+The next milestone is **v0.5.0**. Start with organization and navigation. Keep Markdown portable and test each change against offline edits and backup restoration.
 
-- [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) include keyboard documentation and accessible toolbar names.
+- [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, independently testable changes.
 - [Help wanted](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.
 - [Milestones](https://github.com/NeddM/tiznal/milestones) track progress. Later versions describe proposed scope, with no fixed dates. Desktop and mobile work follow the web milestones.
 
