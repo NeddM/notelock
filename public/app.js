@@ -19,6 +19,50 @@ const $ = (s) => document.querySelector(s),
   status = $("output"),
   dialog = $("dialog"),
   code = $("#code");
+function askVault(setup, submit) {
+  const modal = $("#vaultDialog");
+  $("#vaultTitle").textContent = setup
+    ? "Encrypt this profile"
+    : "Unlock Tiznal";
+  $("#vaultInfo").textContent = setup
+    ? "Keep a tested backup first. Choose a unique passphrase of at least 12 characters. There is no password reset. This does not encrypt previous backups or other browsers."
+    : "Unlock the local collection to edit or sync. Clearing site data removes this vault.";
+  $("#vaultConfirm").hidden = $("#vaultCancel").hidden = !setup;
+  $("#vaultConfirm").required = setup;
+  $("#vaultSubmit").textContent = setup ? "Encrypt and lock" : "Unlock";
+  $("#vaultError").textContent = "";
+  modal.oncancel = (e) => {
+    if (!setup || $("#vaultSubmit").disabled) e.preventDefault();
+  };
+  $("#vaultCancel").onclick = () => modal.close();
+  modal.onclose = () => $("#vaultForm").reset();
+  if (!setup) document.body.inert = false;
+  modal.showModal();
+  return new Promise((resolve) => {
+    $("#vaultForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const password = $("#vaultPassword").value;
+      if (setup && password !== $("#vaultConfirm").value) {
+        $("#vaultError").textContent = "Passphrases must match.";
+        return;
+      }
+      $("#vaultSubmit").disabled = $("#vaultCancel").disabled = true;
+      try {
+        const result = await submit(password);
+        modal.close();
+        resolve(result);
+      } catch {
+        $("#vaultError").textContent = setup
+          ? "Could not encrypt. Check storage space and try again."
+          : "Unable to unlock. Check your passphrase and try again.";
+      } finally {
+        $("#vaultForm").reset();
+        $("#vaultSubmit").disabled = $("#vaultCancel").disabled = false;
+      }
+    };
+  });
+}
+
 navigator.serviceWorker.register("/sw.js");
 navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   if (!lock) {
@@ -29,7 +73,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   let storage;
   document.body.inert = true;
   try {
-    storage = await openStorage();
+    storage = await openStorage(askVault);
   } catch {
     document.body.textContent =
       "Cannot open the local collection. Check storage permissions and free space, then reload. Do not clear site data.";
@@ -90,6 +134,35 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     },
   });
   const { sync } = state;
+  let locking = false;
+  $("#vault").textContent = storage.encrypted ? "Lock" : "Encrypt";
+  $("#vault").onclick = async () => {
+    if (state.pending || state.failed || state.busy) {
+      alert(
+        "Wait for pending writes and sync to finish. Export any unsaved changes.",
+      );
+      return;
+    }
+    if (storage.encrypted) {
+      locking = true;
+      document.body.replaceChildren();
+      location.reload();
+      return;
+    }
+    await askVault(true, async (password) => {
+      locking = true;
+      try {
+        if (state.busy || state.failed || state.pending) throw Error();
+        await storage.encrypt(password);
+      } catch (error) {
+        locking = false;
+        throw error;
+      }
+    });
+    document.body.replaceChildren();
+    location.reload();
+  };
+
   let active = state.db.notes[0]?.id,
     preview = false;
   const current = () => state.db.notes.find((x) => x.id === active);
@@ -600,8 +673,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     await navigator.clipboard.writeText(code.value);
     $("#copy").textContent = "Copied";
   };
-  $("#create").onclick = () => {
-    storage.chain = newCode();
+  $("#create").onclick = async () => {
+    await storage.setChain(newCode());
 
     $("#sync").onclick();
     sync();
@@ -610,6 +683,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   status.textContent = storage.chain ? "Connecting…" : "Only in this browser";
   render();
   sync();
-  setInterval(() => sync(), 2000);
+  setInterval(() => {
+    if (!locking) sync();
+  }, 2000);
   await new Promise(() => {});
 });

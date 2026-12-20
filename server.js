@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 const dir = process.env.DATA_DIR || "data";
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const files = {
+  "/vault.js": "public/vault.js",
   "/links.js": "public/links.js",
   "/library.js": "public/library.js",
   "/archive.js": "public/archive.js",

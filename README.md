@@ -4,7 +4,7 @@
 
 Write Markdown offline and sync changes between browser profiles without creating an account. Tiznal saves edits in the browser and encrypts the collection before sending it to the local Node server.
 
-**Experimental alpha.** Use sample notes while testing. Notes and the permanent sync code are stored in plaintext in your browser. Keep the server on loopback. Read the [security limitations](SECURITY.md) before pairing browsers.
+**Experimental alpha.** Use sample notes while testing. Local storage is plaintext unless you opt into profile encryption. Keep the server on loopback. Read the [security limitations](SECURITY.md) before pairing browsers.
 
 ![Light editor with a sample travel note](docs/editor.png)
 
@@ -97,3 +97,9 @@ Use the star above the title to mark a favorite and the sidebar star to show fav
 ## Link ideas
 
 Type `[[Title]]` or `[[Title|label]]`. Open **Links** below the editor or click a resolved link in Preview. Backlinks list the notes that refer to the current title. Titles are matched without regard to case. If several notes match, inspect the candidates in Links. Missing titles remain visible. Renaming a target does not rewrite other notes. Update the Markdown link to match the new title. Fenced and inline code examples are excluded from the index.
+
+## Optional profile encryption
+
+First test a private backup in a separate profile. Select **Encrypt** in the footer and enter a long, unique passphrase twice. The app reloads locked. Use **Lock** when you leave your device. Each browser needs its own setup. There is no password reset. An independent ZIP can restore active notes, but not device credentials or history.
+
+The local vault covers the collection, trash, history and sync credential. It does not erase older disk blocks, downloaded files, the clipboard or other browser profiles. ZIPs remain plaintext. Read the [threat model](docs/threat-model.md) before use.

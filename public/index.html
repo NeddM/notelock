@@ -145,7 +145,7 @@
         <div></div>
       </details>
       <footer>
-        <span data-icon="file">Markdown</span
+        <button id="vault" title="Local encryption">Encrypt</button
         ><button id="live" aria-pressed="false" title="Toggle live preview">
           Live preview</button
         ><span id="stats"></span>
@@ -236,6 +236,34 @@
         <form method="dialog"><button>Cancel</button></form>
         <button class="primary" id="apply">Save changes</button>
       </div>
+    </dialog>
+    <dialog id="vaultDialog" aria-labelledby="vaultTitle">
+      <form id="vaultForm" autocomplete="off">
+        <h2 id="vaultTitle"></h2>
+        <p id="vaultInfo"></p>
+        <input
+          id="vaultPassword"
+          type="password"
+          minlength="12"
+          required
+          autocomplete="off"
+          placeholder="Passphrase"
+          aria-label="Passphrase"
+        />
+        <input
+          id="vaultConfirm"
+          type="password"
+          minlength="12"
+          autocomplete="off"
+          placeholder="Repeat passphrase"
+          aria-label="Repeat passphrase"
+        />
+        <p role="alert" id="vaultError"></p>
+        <div class="line">
+          <button type="button" id="vaultCancel">Cancel</button
+          ><button type="submit" class="primary" id="vaultSubmit"></button>
+        </div>
+      </form>
     </dialog>
     <script type="module" src="/app.js"></script>
   </body>
