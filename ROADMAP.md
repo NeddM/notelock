@@ -1,15 +1,91 @@
-# Roadmap
+# NoteLock roadmap
 
-These priorities are proposals. Open an issue to discuss a change.
+The [web alpha](https://github.com/NeddM/notelock/releases/tag/v0.2.0-alpha) supports offline Markdown editing and encrypted sync between browser profiles. Local notes and the chain code remain in plaintext. See [security limitations](SECURITY.md).
 
-## Next
+## Start here
 
-- Restore deleted notes and recover prior versions locally.
-- Compare conflicting versions side by side before merging.
-- Export and restore a full collection with round-trip tests.
+The next milestone is **v0.3.0**. Start with the tooling and compatibility tests in parallel. Once both pass, migrate the note model, then isolate the editor controller. Localization and accessibility work can proceed alongside them.
 
-## Later
+- [First contributions](https://github.com/NeddM/notelock/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) include keyboard documentation and accessible toolbar names.
+- [Help wanted](https://github.com/NeddM/notelock/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.
+- [Milestones](https://github.com/NeddM/notelock/milestones) track progress. Later versions describe proposed scope, with no fixed dates. Desktop and mobile work follow the web milestones.
 
-- Review the threat model for encrypted local storage, temporary pairing and device revocation.
-- Test authenticated remote sync and document a Podman deployment before supporting remote access.
-- Add an English interface and keyboard accessibility checks.
+## Release plan
+
+### [v0.3.0 · Engineering foundations](https://github.com/NeddM/notelock/milestone/1)
+
+Make changes safe to review while keeping existing browser profiles and encrypted snapshots compatible.
+
+- [#1 Add ESLint and Prettier checks to CI](https://github.com/NeddM/notelock/issues/1)
+- [#2 Protect alpha compatibility with synthetic regression fixtures](https://github.com/NeddM/notelock/issues/2)
+- [#3 Introduce strict TypeScript for the note model](https://github.com/NeddM/notelock/issues/3)
+- [#4 Separate editor state from persistence and transport](https://github.com/NeddM/notelock/issues/4)
+- [#5 Extract Spanish UI strings and add English localization](https://github.com/NeddM/notelock/issues/5)
+- [#6 Document keyboard shortcuts in both guides](https://github.com/NeddM/notelock/issues/6)
+- [#7 Give compact toolbar controls accessible names](https://github.com/NeddM/notelock/issues/7)
+
+### [v0.4.0 · Recoverable storage](https://github.com/NeddM/notelock/milestone/2)
+
+Migrate existing notes without loss and prove recovery from deletion, corruption and failed imports.
+
+- [#8 Add versioned IndexedDB storage and a reversible migration](https://github.com/NeddM/notelock/issues/8)
+- [#9 Export and restore a portable Markdown collection](https://github.com/NeddM/notelock/issues/9)
+- [#10 Move deleted notes to recoverable trash](https://github.com/NeddM/notelock/issues/10)
+- [#11 Keep revision history and restore a previous version](https://github.com/NeddM/notelock/issues/11)
+- [#12 Compare and resolve concurrent versions side by side](https://github.com/NeddM/notelock/issues/12)
+- [#13 Design automatic backups with a restore drill](https://github.com/NeddM/notelock/issues/13)
+
+### [v0.5.0 · Writing and organization](https://github.com/NeddM/notelock/milestone/3)
+
+Make larger collections navigable and Markdown editing accessible without sacrificing portability.
+
+- [#14 Organize notes with nested folders and tags](https://github.com/NeddM/notelock/issues/14)
+- [#15 Add favorites and pinned notes to the sidebar](https://github.com/NeddM/notelock/issues/15)
+- [#16 Resolve wiki links and show backlinks](https://github.com/NeddM/notelock/issues/16)
+- [#17 Prototype live Markdown editing behind a preference](https://github.com/NeddM/notelock/issues/17)
+
+### [v0.6.0 · Device security](https://github.com/NeddM/notelock/milestone/4)
+
+Review trust boundaries and test recovery, pairing and revocation before expanding network access.
+
+- [#18 Document the threat model and recovery guarantees](https://github.com/NeddM/notelock/issues/18)
+- [#19 Add an opt-in encrypted local vault](https://github.com/NeddM/notelock/issues/19)
+- [#20 Pair individual devices with expiring invitations](https://github.com/NeddM/notelock/issues/20)
+- [#21 Support device revocation and key rotation](https://github.com/NeddM/notelock/issues/21)
+
+### [v0.7.0 · Efficient self-hosted sync](https://github.com/NeddM/notelock/milestone/5)
+
+Prove authenticated incremental sync on a private deployment under intermittent connectivity.
+
+- [#22 Sync incremental updates and measure transfer cost](https://github.com/NeddM/notelock/issues/22)
+- [#23 Add authenticated self-hosting for Podman and Docker](https://github.com/NeddM/notelock/issues/23)
+- [#24 Use change notifications with backoff and polling fallback](https://github.com/NeddM/notelock/issues/24)
+
+### [v0.8.0 · Desktop preview](https://github.com/NeddM/notelock/milestone/6)
+
+Validate a shared core and reproducible builds on Linux, macOS and Windows.
+
+- [#25 Evaluate a desktop shell with a shared core](https://github.com/NeddM/notelock/issues/25)
+- [#26 Build desktop previews for Linux, macOS and Windows](https://github.com/NeddM/notelock/issues/26)
+
+### [v0.9.0 · Mobile and stabilization](https://github.com/NeddM/notelock/milestone/7)
+
+Evaluate mobile storage and offline behavior after the desktop core is stable.
+
+- [#27 Validate Android and iOS lifecycle behavior](https://github.com/NeddM/notelock/issues/27)
+- [#28 Run long-lived cross-platform recovery scenarios](https://github.com/NeddM/notelock/issues/28)
+
+### [v1.0.0 · Stable release](https://github.com/NeddM/notelock/milestone/8)
+
+Require recovery evidence, independent security review and documented support boundaries before a stable release.
+
+- [#29 Complete independent security review and remediation](https://github.com/NeddM/notelock/issues/29)
+- [#30 Verify stable release and recovery criteria](https://github.com/NeddM/notelock/issues/30)
+
+## Working agreement
+
+Read the linked issue and its dependencies before starting. Comment with your proposed approach to avoid duplicate work. For design issues, agree on the trade-offs before implementing. Link the issue in your pull request and include evidence for each acceptance criterion.
+
+Move unfinished work to a later milestone explicitly. Keep compatibility and recovery tests green before tagging a release. Report suspected security problems [privately](SECURITY.md).
+
+See the [contribution guide](CONTRIBUTING.md) for local setup and test commands.

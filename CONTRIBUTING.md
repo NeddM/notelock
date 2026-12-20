@@ -20,3 +20,9 @@ The browser test starts an isolated server on port 14173 with temporary storage.
 - server.js lists the files served to the browser. Add new browser modules there and in public/sw.js. Bump the service worker cache name when assets change.
 
 Describe the user impact, tests and compatibility in your pull request. Use fictional notes in screenshots. Contributions are licensed under the [MIT license](LICENSE). Follow the [community guidelines](CODE_OF_CONDUCT.md).
+
+## Find work
+
+Start with the [roadmap](ROADMAP.md) and check the issue's milestone and dependencies. The **good first issue** label marks small tasks suitable for a first contribution. **Help wanted** invites collaboration on larger tasks. For **design** issues, share a proposal and discuss alternatives before writing production code.
+
+Comment on an issue before starting to avoid overlapping work. Link your pull request with `Closes #123` when it addresses the entire issue, or `Refs #123` for a partial change. Include test results for each relevant acceptance criterion.
