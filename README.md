@@ -71,3 +71,7 @@ Use **Restore ZIP** with the untouched archive in an empty profile. Restoration 
 ## Trash
 
 Removing a note from a chain hides it on connected browsers. Each updated profile that observes the removal keeps its own trash copy until explicitly purged or site data is cleared. Trash uses local storage space and does not travel to new devices. Restore creates a new note that syncs normally. Permanent removal applies only to that trash copy. It cannot erase other devices, old exports or migration snapshots. An independent offline edit survives deletion.
+
+## Local version history
+
+Choose **History** to inspect and restore prior revisions of the current note. Each saved edit can create a revision, including individual keystrokes. Restoring creates a fresh revision that syncs. Previous versions remain local, up to 30 per note and 8 MB overall. Older entries may be discarded, and the browser may drop history to save the current collection if space runs out. History is not an independent backup.
