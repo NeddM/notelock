@@ -1,8 +1,28 @@
-export function merge(a, b) {
+export interface Note {
+  group: string;
+  title: string;
+  text: string;
+}
+
+// A logical note keeps its group across revisions and concurrent branches.
+export interface Revision extends Note {
+  id: string;
+  w: string;
+  n: number;
+  time: number;
+}
+
+export type Clock = Record<string, number>;
+export interface Collection {
+  clock: Clock;
+  notes: Revision[];
+}
+
+export function merge(a: Collection, b: Collection): Collection {
   const clock = { ...a.clock };
   for (const [w, n] of Object.entries(b.clock))
     clock[w] = Math.max(clock[w] || 0, n);
-  const unseen = (x, d) => (d.clock[x.w] || 0) < x.n;
+  const unseen = (x: Revision, d: Collection) => (d.clock[x.w] || 0) < x.n;
   const ids = new Set(b.notes.map((x) => x.id));
   return {
     clock,
@@ -13,13 +33,13 @@ export function merge(a, b) {
   };
 }
 
-export function load() {
+export function load(): Collection {
   return JSON.parse(localStorage.ink || '{"clock":{},"notes":[]}');
 }
-export function save(db) {
+export function save(db: Collection): void {
   localStorage.ink = JSON.stringify(db);
 }
-export function same(a, b) {
+export function same(a: Collection, b: Collection): boolean {
   const ids = new Set(a.notes.map((x) => x.id));
   return (
     a.notes.length === b.notes.length &&

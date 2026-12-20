@@ -4,7 +4,7 @@ Follow the [setup guide](README.md#run-locally) in your fork. Start a branch fro
 
 ## Tests
 
-Run `node --test tests/model.test.js` for the merge model. Run `npm test` for the complete suite with Brave on macOS, or point BROWSER_PATH to a Chromium-compatible executable. For example, on Linux run
+Run `npm run build` first, then `node --test tests/model.test.js` for the merge model. Run `npm test` for the complete suite with Brave on macOS, or point BROWSER_PATH to a Chromium-compatible executable. For example, on Linux run
 
 ```sh
 BROWSER_PATH="$(command -v google-chrome)" npm test
@@ -15,7 +15,7 @@ The browser test starts an isolated server on port 14173 with temporary storage.
 ## Code map
 
 - public/app.js handles the editor, tab lock and sync scheduling.
-- public/model.js persists and merges revisions. Preserve the existing local storage keys.
+- src/model.ts persists and merges revisions. Preserve the existing local storage keys.
 - public/sync.js handles Web Crypto and conditional HTTP requests.
 - server.js lists the files served to the browser. Add new browser modules there and in public/sw.js. Bump the service worker cache name when assets change.
 
@@ -30,3 +30,7 @@ Comment on an issue before starting to avoid overlapping work. Link your pull re
 ## JavaScript quality checks
 
 After `npm ci`, run `npm run lint` and `npm run format:check` before `npm test`. Use `npm run format` to apply Prettier locally and review the diff before committing. CI runs both checks on pushes and pull requests. ESLint uses separate globals for browser modules, the service worker and Node.js.
+
+## TypeScript model
+
+Edit `src/model.ts`. Both `npm start` and `npm test` compile it to the ignored browser module `public/model.js`. Run `npm run typecheck` to check types without emitting files. After changing the model, rebuild and bump the service worker cache version before testing offline updates.
