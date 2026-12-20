@@ -25,4 +25,9 @@ jobs:
         engine: [docker, podman]
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
       - run: sudo bash deploy/test.sh ${{ matrix.engine }}

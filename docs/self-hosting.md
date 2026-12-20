@@ -58,3 +58,5 @@ start_tiznal tiznal-restored
 For upgrades, back up first, tag the current image for rollback, build the reviewed revision, stop and remove the old container and call `start_tiznal` with the current volume name. Reload every browser. Keep the original volume until recovery is verified. Relay backups cannot replace lost browser credentials or passphrases.
 
 The CI smoke test runs in a disposable Linux runner with an ephemeral certificate, synthetic data and a loopback port. It does not validate LAN routing or mobile browsers.
+
+The private CI job also runs two isolated Chrome profiles against the restored HTTPS container. A temporary browser home trusts the test CA. The scenario covers approval, bidirectional Markdown edits, offline work across restart and access denial after revocation.

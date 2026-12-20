@@ -6,19 +6,23 @@ tmp=$(mktemp -d)
 cleanup() {
   "$engine" rm -f "$name" >/dev/null 2>&1 || true
   "$engine" volume rm "$name" "$name-copy" >/dev/null 2>&1 || true
-  rm -rf "$tmp"
+  rm -rf "$tmp" "${trust:-}"
 }
 trap cleanup EXIT
 "$engine" build -t localhost/tiznal:test -f Containerfile .
 openssl rand -hex 32 > "$tmp/password"
-openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout "$tmp/key.pem" -out "$tmp/cert.pem"
+trust=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=TiznalTestCA -addext basicConstraints=critical,CA:TRUE -keyout "$trust/ca.key" -out "$trust/ca.crt"
+openssl req -new -newkey rsa:2048 -nodes -subj /CN=localhost -keyout "$tmp/key.pem" -out "$trust/server.csr"
+printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n' > "$trust/ext"
+openssl x509 -req -in "$trust/server.csr" -CA "$trust/ca.crt" -CAkey "$trust/ca.key" -CAcreateserial -days 1 -extfile "$trust/ext" -out "$tmp/cert.pem"
 auth="tiznal:$(cat "$tmp/password")"
 chgrp -R 1000 "$tmp"
 chmod 750 "$tmp"
 chmod 640 "$tmp"/*
 ready() {
   for attempt in {1..20}; do
-    if curl --cacert "$tmp/cert.pem" -sf -u "$auth" "$url/" -o /dev/null; then return 0; fi
+    if curl --cacert "$trust/ca.crt" -sf -u "$auth" "$url/" -o /dev/null; then return 0; fi
     sleep 1
   done
   "$engine" logs "$name"
@@ -29,7 +33,7 @@ start() {
   ready
 }
 request() {
-  curl --cacert "$tmp/cert.pem" --retry 8 --retry-connrefused --retry-delay 1 -sS "$@"
+  curl --cacert "$trust/ca.crt" --retry 8 --retry-connrefused --retry-delay 1 -sS "$@"
 }
 url=https://localhost:18443
 start "$name"
@@ -54,3 +58,13 @@ post '"action":"pull"' | grep -Fq "$packet"
 "$engine" run --rm -i -v "$name-copy:/data" localhost/tiznal:test tar -C /data -xf - < "$tmp/backup.tar"
 start "$name-copy"
 post '"action":"pull"' | grep -Fq "$packet"
+
+# Only the disposable browser home trusts this run's test CA.
+home="$trust/browser"
+mkdir -p "$home/.pki/nssdb" "$home/.local/share/pki"
+certutil -N --empty-password -d "sql:$home/.pki/nssdb"
+certutil -A -n TiznalTest -t "C,," -d "sql:$home/.pki/nssdb" -i "$trust/ca.crt"
+ln -s "$home/.pki/nssdb" "$home/.local/share/pki/nssdb"
+chmod 711 "$trust"
+chown -R "$SUDO_USER" "$home"
+sudo -u "$SUDO_USER" env HOME="$home" BROWSER_PATH="$(command -v google-chrome)" node tests/private.js "$engine" "$name" < "$tmp/password"
