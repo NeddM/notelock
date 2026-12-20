@@ -66,13 +66,31 @@ export async function openStorage() {
       tx.onabort = () => reject(tx.error || Error("Transaction aborted"));
     });
   }
+  let trash = (await transact())?.trash ?? [];
   const initial = await migrate(
     { read: () => transact(), write: transact },
     () => JSON.parse(localStorage.ink || '{"clock":{},"notes":[]}'),
   );
+  let previous = initial;
   return {
     initial,
-    save: (data) => transact({ version: 1, data: validate(data) }),
+    get trash() {
+      return trash;
+    },
+    async save(data, action = {}) {
+      const ids = new Set(data.notes.map((n) => n.id));
+      const groups = new Set(data.notes.map((n) => n.group));
+      const removed = previous.notes.filter(
+        (n) =>
+          !ids.has(n.id) && (!groups.has(n.group) || n.id === action.deleted),
+      );
+      const nextTrash = [...removed, ...trash].filter(
+        (n) => n.id !== action.remove,
+      );
+      await transact({ version: 1, data: validate(data), trash: nextTrash });
+      trash = nextTrash;
+      previous = data;
+    },
     get chain() {
       return localStorage.chain;
     },

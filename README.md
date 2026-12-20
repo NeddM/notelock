@@ -67,3 +67,7 @@ The [SpiderNotes sync guarantees](https://github.com/MastMind/SpiderNotes/blob/m
 Select **Backup ZIP** to download active notes and conflict versions as **unencrypted** Markdown files and a versioned manifest. Numbered paths keep duplicate or unsafe titles out of filenames. Keep the original ZIP unchanged. Extract a separate copy for use with other editors.
 
 Use **Restore ZIP** with the untouched archive in an empty profile. Restoration adds new copies, including duplicate titles, and never replaces existing notes. Pairing credentials, local history and trash are excluded. Check the note count and content before retiring the source. Keep a separate backup before clearing site data.
+
+## Trash
+
+Removing a note from a chain hides it on connected browsers. Each updated profile that observes the removal keeps its own trash copy until explicitly purged or site data is cleared. Trash uses local storage space and does not travel to new devices. Restore creates a new note that syncs normally. Permanent removal applies only to that trash copy. It cannot erase other devices, old exports or migration snapshots. An independent offline edit survives deletion.

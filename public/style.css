@@ -403,3 +403,31 @@ p {
 #titles:empty {
   display: none;
 }
+#recovery form button {
+  float: right;
+}
+#items details {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+#items summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#items pre {
+  white-space: pre-wrap;
+  max-height: 30vh;
+  overflow-wrap: anywhere;
+}
+#items button {
+  display: inline-flex;
+  color: var(--accent);
+}
+aside > .line {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+aside > .line button {
+  font-size: 13px;
+  padding: 7px;
+}
