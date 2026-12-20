@@ -91,3 +91,7 @@ Select a version in the sidebar and choose **Compare conflicting versions**. Rev
 Choose **Folder & tags** above the title. Enter a path such as `Research/Birds` and comma-separated tags. A blank path moves the note to the root. Select the whole-folder option to rename a populated folder or move it and its descendants to an unused path. Empty folders disappear. The sidebar combines full-text search, a folder including its descendants and a tag filter. Metadata follows each note revision through sync and ZIP restoration. Upgrade all paired clients before editing organized notes, since older editors can drop metadata.
 
 Use the star above the title to mark a favorite and the sidebar star to show favorites only. The pin keeps a matching note at the top in either sort mode. Both buttons work with Tab and Space or Enter. Search and filters also apply to pinned notes. Flags sync and survive backup and trash restoration.
+
+## Link ideas
+
+Type `[[Title]]` or `[[Title|label]]`. Open **Links** below the editor or click a resolved link in Preview. Backlinks list the notes that refer to the current title. Titles are matched without regard to case. If several notes match, inspect the candidates in Links. Missing titles remain visible. Renaming a target does not rewrite other notes. Update the Markdown link to match the new title. Fenced and inline code examples are excluded from the index.

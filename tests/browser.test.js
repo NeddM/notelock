@@ -382,3 +382,22 @@ test("keyboard favorites and pins survive reload, filtering and trash", async (t
   assert.equal(await p.getAttribute("#pinned", "aria-pressed"), "true");
   assert.equal(await p.getAttribute("#favorite", "aria-pressed"), "true");
 });
+
+test("wiki links and backlinks navigate in both directions", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(7500);
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.fill("#title", "Guide");
+  await p.click("#add");
+  await p.fill("#title", "Home");
+  await p.fill("#paper textarea", "[[Guide|Open guide]] and [[Unknown]]");
+  await p.click("#mode");
+  await p.click("article button");
+  assert.equal(await p.inputValue("#title"), "Guide");
+  await p.click("#links summary");
+  await p.click("#links button");
+  assert.equal(await p.inputValue("#title"), "Home");
+  assert.match(await p.locator("#links").innerText(), /Missing note/);
+});

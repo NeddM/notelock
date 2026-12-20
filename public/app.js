@@ -1,3 +1,4 @@
+import { showLinks } from "/links.js";
 import { setupArchive } from "/archive.js";
 import { readMarkdown, planImport, importBatch } from "/import.js";
 import { catalog, matches, metadata, organize, pathOf } from "/library.js";
@@ -191,6 +192,19 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         FORBID_TAGS: ["img", "style", "form", "input", "video", "audio"],
         FORBID_ATTR: ["style", "id", "name"],
       });
+    showLinks(
+      state.db.notes,
+      note,
+      (target) => {
+        clearFilters();
+        $("#search").value = "";
+        active = target.id;
+        render();
+        body.scrollTop = $("article").scrollTop = 0;
+        title.focus();
+      },
+      preview ? $("article") : null,
+    );
     const index = catalog(state.db.notes);
     options(folder, index.paths.keys(), "All folders");
     options(tag, index.tags, "All tags");
