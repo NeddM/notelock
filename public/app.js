@@ -282,10 +282,63 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     edit(true);
     title.focus();
   };
+  const recovery = $("#recovery");
+  $("#trash").onclick = () => openRecovery();
+  function openRecovery() {
+    $("#recoveryInfo").textContent =
+      "Deleted notes stay on this browser until removed. Restore creates a new copy.";
+    const items = $("#items");
+    items.replaceChildren();
+    const rows = storage.trash;
+    if (!rows.length) items.textContent = "Trash is empty.";
+    for (const entry of rows) {
+      const card = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent =
+        (entry.title || "Untitled") +
+        " · " +
+        new Date(entry.time).toLocaleString("en-US");
+      const preview = document.createElement("pre");
+      preview.textContent = entry.text;
+      card.append(label, preview);
+      for (const remove of [false, true]) {
+        const button = document.createElement("button");
+        button.textContent = remove ? "Delete permanently" : "Restore";
+        button.onclick = async () => {
+          if (
+            remove &&
+            !confirm("Permanently remove this trash copy from this browser?")
+          )
+            return;
+          if (!storage.trash.includes(entry)) return openRecovery();
+          document.body.inert = true;
+          try {
+            const next = remove
+              ? state.db
+              : importBatch(state.db, {
+                  notes: [{ title: entry.title, text: entry.text }],
+                });
+            await state.atomic(next, { remove: entry.id });
+            recovery.close();
+            if (!remove) finishImport();
+          } catch {
+            alert("Could not save. Check available space and retry.");
+          } finally {
+            document.body.inert = false;
+          }
+        };
+        card.append(button);
+      }
+      items.append(card);
+    }
+    if (!recovery.open) recovery.showModal();
+  }
   $("#remove").onclick = () => {
     if (
       current() &&
-      confirm("Delete this version from every browser in the chain?")
+      confirm(
+        "Remove this version from the chain and keep a local copy in Trash?",
+      )
     )
       edit(false, true);
   };

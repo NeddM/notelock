@@ -30,9 +30,12 @@
         ><button id="sort" title="Sort by title" data-icon="sort"></button>
       </div>
       <nav aria-label="Notes"></nav>
-      <div class="line"><button id="backup">Backup ZIP</button><button id="restore">Restore ZIP</button></div>
-<input type="file" id="restoreFile" accept=".zip" hidden />
-<button id="sync" data-icon="sync">
+      <div class="line">
+        <button id="trash">Trash</button><button id="backup">Backup ZIP</button
+        ><button id="restore">Restore ZIP</button>
+      </div>
+      <input type="file" id="restoreFile" accept=".zip" hidden />
+      <button id="sync" data-icon="sync">
         <span>Sync<output aria-live="polite"></output></span
         ><i data-icon="right"></i>
       </button>
@@ -45,7 +48,7 @@
         <button id="mode" aria-label="Preview" data-icon="eye">
           <span>Preview</span></button
         ><button id="download" data-icon="down" title="Export .md"></button
-        ><button id="remove" data-icon="trash" title="Delete note"></button>
+        ><button id="remove" data-icon="trash" title="Move to trash"></button>
       </section>
       <div id="paper">
         <div id="date"></div>
@@ -148,6 +151,12 @@
         <button id="cancelImport">Cancel</button
         ><button class="primary" id="accept" disabled>Import notes</button>
       </div>
+    </dialog>
+    <dialog id="recovery" aria-labelledby="recoveryTitle">
+      <form method="dialog"><button>Close</button></form>
+      <h2 id="recoveryTitle">Trash</h2>
+      <p id="recoveryInfo"></p>
+      <div id="items"></div>
     </dialog>
     <script type="module" src="/app.js"></script>
   </body>

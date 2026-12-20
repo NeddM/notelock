@@ -260,3 +260,41 @@ test("restore a portable ZIP in a clean browser and reject corruption", async (t
   assert.match((await warning).message(), /Invalid/);
   assert.equal(await b.locator("nav button").count(), 2);
 });
+
+test("trash survives reconnect, restore syncs a copy and purge requires confirmation", async (t) => {
+  const { browser } = await launch(t);
+  const a = await browser.newPage(),
+    b = await browser.newPage();
+  for (const p of [a, b]) {
+    p.setDefaultTimeout(13000);
+    await p.goto(origin);
+    await p.waitForSelector("output");
+  }
+  a.on("dialog", (d) => d.accept());
+  await a.fill("#title", "Recover me");
+  await a.click("#sync");
+  await a.click("#create");
+  await a.waitForSelector('output:has-text("Synced")');
+  await b.click("#sync");
+  await b.fill("#code", await a.inputValue("#code"));
+  await b.click("#join");
+  await b.waitForSelector('nav:has-text("Recover me")');
+  await a.click("#close");
+  await b.context().setOffline(true);
+  await a.click("#remove");
+  await a.waitForSelector('output:has-text("Synced")');
+  await b.context().setOffline(false);
+  await b.waitForSelector("nav p");
+  await b.waitForSelector('output:has-text("Synced")');
+  await b.reload();
+  await b.click("#trash");
+  await b.click("#items summary");
+  await b.click('#items button:has-text("Restore")');
+  await a.waitForSelector('nav:has-text("Recover me")');
+  await a.click("#trash");
+  await a.click("#items summary");
+  await a.click('#items button:has-text("Delete permanently")');
+  await a.click("#trash");
+  assert.equal(await a.locator("#items details").count(), 0);
+  assert.equal(await a.locator("nav button").count(), 1);
+});

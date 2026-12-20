@@ -17,13 +17,13 @@ export function createController({
   const writer = crypto.randomUUID();
   const local = () =>
     storage.chain ? "Saved locally · Sync pending" : "Saved locally";
-  function commit(next) {
+  function commit(next, action) {
     db = next;
     pending++;
     report("Saving…");
     tail = tail.then(async () => {
       try {
-        await storage.save(next);
+        await storage.save(next, action);
         failed = false;
         if (next === db) report(local());
       } catch {
@@ -36,12 +36,12 @@ export function createController({
     return tail;
   }
   // External batches become visible only after a successful transaction.
-  async function atomic(next) {
+  async function atomic(next, action) {
     if (failed || pending)
       throw Error("Wait for a successful save before importing.");
     pending++;
     try {
-      await storage.save(next);
+      await storage.save(next, action);
       db = next;
       report(local());
     } finally {
@@ -60,7 +60,10 @@ export function createController({
         n,
         time: Date.now(),
       });
-    commit({ clock: { ...db.clock, [writer]: n }, notes });
+    commit(
+      { clock: { ...db.clock, [writer]: n }, notes },
+      fields ? {} : { deleted: old?.id },
+    );
     return notes[0]?.id;
   }
   async function sync(candidate = storage.chain, joining = false) {
