@@ -1,4 +1,4 @@
-const cacheName = "notelock-v3";
+const cacheName = "tiznal-v3";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -6,6 +6,7 @@ self.oninstall = (e) =>
       .then((c) =>
         c.addAll([
           "/",
+          "/tiznal.svg",
           "/app.js",
           "/icons.js",
           "/sync.js",

@@ -79,6 +79,11 @@ test("dos navegadores y conflicto offline", async (t) => {
   await a.fill("textarea", "rama A");
   await b.fill("textarea", "rama B");
   await a.reload();
+  assert.equal(await a.title(), "Tiznal");
+  assert.equal(
+    await a.locator("header img").evaluate((img) => img.naturalWidth > 0),
+    true,
+  );
   await a.waitForSelector('nav:has-text("rama A")');
   for (const p of [a, b]) await p.context().setOffline(false);
   for (const p of [a, b])

@@ -18,7 +18,7 @@ navigator.serviceWorker.register("/sw.js");
 navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   if (!lock) {
     document.body.textContent =
-      "NoteLock está abierto en otra pestaña. Ciérrala y recarga esta página.";
+      "Tiznal está abierto en otra pestaña. Ciérrala y recarga esta página.";
     return;
   }
   const uuid = () => crypto.randomUUID(),
