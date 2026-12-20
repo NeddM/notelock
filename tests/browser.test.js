@@ -216,3 +216,47 @@ test("preview, cancel, import a vault offline and sync after reconnect", async (
   await b.waitForSelector('nav:has-text("Work / Guide")');
   assert.equal(await b.inputValue("textarea"), "**Welcome**");
 });
+
+test("restore a portable ZIP in a clean browser and reject corruption", async (t) => {
+  const { browser, dir } = await launch(t);
+  const notes = [
+    { title: "../日本語", text: "Café" },
+    { title: "../日本語", text: "" },
+  ];
+  const a = await browser.newPage();
+  await a.goto(origin);
+  await a.waitForSelector("output");
+  for (const note of notes) {
+    await a.click("#add");
+    await a.fill("#title", note.title);
+    await a.fill("textarea", note.text);
+  }
+  a.on("dialog", (d) => d.accept());
+  const downloading = a.waitForEvent("download");
+  await a.click("#backup");
+  const file = dir + "/backup.zip";
+  await (await downloading).saveAs(file);
+  const bytes = fs.readFileSync(file);
+  assert(bytes.includes("notes/000001.md"));
+  assert(!bytes.includes("localStorage"));
+  const b = await browser.newPage();
+  b.setDefaultTimeout(9000);
+  await b.goto(origin);
+  await b.waitForSelector("output");
+  b.on("dialog", (d) => d.accept());
+  await b.setInputFiles("#restoreFile", file);
+  await b.waitForSelector("nav button:nth-child(2)");
+  await b.reload();
+  await b.waitForSelector("nav button:nth-child(2)");
+  for (const [i, note] of notes.reverse().entries()) {
+    await b.locator("nav button").nth(i).click();
+    assert.equal(await b.inputValue("#title"), note.title);
+    assert.equal(await b.inputValue("textarea"), note.text);
+  }
+  bytes[bytes.indexOf("Café")] = 0;
+  fs.writeFileSync(file, bytes);
+  const warning = b.waitForEvent("dialog");
+  await b.setInputFiles("#restoreFile", file);
+  assert.match((await warning).message(), /Invalid/);
+  assert.equal(await b.locator("nav button").count(), 2);
+});

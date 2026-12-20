@@ -61,3 +61,9 @@ The entire collection travels on each fetch. Keep test collections below 4 MB an
 The [SpiderNotes sync guarantees](https://github.com/MastMind/SpiderNotes/blob/main/SYNC_GUARANTEES.md) inspired the conflict handling. Tiznal uses an independent implementation with a local server.
 
 [Contribute](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+
+## Portable backups
+
+Select **Backup ZIP** to download active notes and conflict versions as **unencrypted** Markdown files and a versioned manifest. Numbered paths keep duplicate or unsafe titles out of filenames. Keep the original ZIP unchanged. Extract a separate copy for use with other editors.
+
+Use **Restore ZIP** with the untouched archive in an empty profile. Restoration adds new copies, including duplicate titles, and never replaces existing notes. Pairing credentials, local history and trash are excluded. Check the note count and content before retiring the source. Keep a separate backup before clearing site data.

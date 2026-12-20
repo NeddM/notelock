@@ -30,7 +30,9 @@
         ><button id="sort" title="Sort by title" data-icon="sort"></button>
       </div>
       <nav aria-label="Notes"></nav>
-      <button id="sync" data-icon="sync">
+      <div class="line"><button id="backup">Backup ZIP</button><button id="restore">Restore ZIP</button></div>
+<input type="file" id="restoreFile" accept=".zip" hidden />
+<button id="sync" data-icon="sync">
         <span>Sync<output aria-live="polite"></output></span
         ><i data-icon="right"></i>
       </button>

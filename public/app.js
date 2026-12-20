@@ -1,3 +1,4 @@
+import { setupArchive } from "/archive.js";
 import { readMarkdown, planImport, importBatch } from "/import.js";
 import { icons } from "/icons.js";
 import { createController } from "/controller.js";
@@ -240,7 +241,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       }
     };
   }
-  accept.onclick = () => {
+  accept.onclick = async () => {
     if (!selection || state.failed || reading) return;
     const plan = planImport(state.db, selection);
     if (JSON.stringify(plan) !== JSON.stringify(reviewed)) {
@@ -250,9 +251,13 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       return;
     }
     if (!plan.notes.length) return;
-    let next;
     try {
-      next = importBatch(state.db, plan);
+      document.body.inert = true;
+      try {
+        await state.atomic(importBatch(state.db, plan));
+      } finally {
+        document.body.inert = false;
+      }
     } catch (error) {
       summary.textContent =
         error.name === "QuotaExceededError"
@@ -260,13 +265,16 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
           : error.message;
       return;
     }
-    state.commit(next);
+    finishImport();
+  };
+  setupArchive(state, finishImport);
+  function finishImport() {
     active = state.db.notes[0].id;
     $("#search").value = "";
     importer.close();
     render();
     if (narrow()) focus(true);
-  };
+  }
   $("#add").onclick = () => {
     $("#search").value = "";
     if (preview) $("#mode").click();
