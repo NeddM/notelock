@@ -6,13 +6,13 @@ const a = { clock: { a: 1 }, notes: [note("a", 1)] };
 const b = { clock: { a: 1, b: 1 }, notes: [note("b", 2)] };
 const c = { clock: { a: 1, c: 1 }, notes: [note("c", 3)] };
 const deleted = { clock: { a: 2 }, notes: [] };
-test("convergencia y reenvío", () => {
+test("convergence and duplicate delivery", () => {
   assert.deepEqual(merge(a, b), b);
   assert.deepEqual(merge(b, c), merge(c, b));
   assert.deepEqual(merge(b, c).notes, [...c.notes, ...b.notes]);
   assert(same(merge(b, b), b));
 });
-test("un borrado solo sustituye revisiones ya observadas", () => {
+test("deletion only replaces observed revisions", () => {
   assert.deepEqual(merge(a, deleted).notes, []);
   assert.deepEqual(merge(b, deleted).notes, b.notes);
 });

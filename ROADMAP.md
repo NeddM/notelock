@@ -4,7 +4,7 @@ The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.2.0-alpha) suppo
 
 ## Start here
 
-The next milestone is **v0.3.0**. Start with the tooling and compatibility tests in parallel. Once both pass, migrate the note model, then isolate the editor controller. Localization and accessibility work can proceed alongside them.
+The next milestone is **v0.3.0**. Start with the tooling and compatibility tests in parallel. Once both pass, migrate the note model, then isolate the editor controller. English documentation and accessibility work can proceed alongside them.
 
 - [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) include keyboard documentation and accessible toolbar names.
 - [Help wanted](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.
@@ -20,8 +20,8 @@ Make changes safe to review while keeping existing browser profiles and encrypte
 - [#2 Protect alpha compatibility with synthetic regression fixtures](https://github.com/NeddM/tiznal/issues/2)
 - [#3 Introduce strict TypeScript for the note model](https://github.com/NeddM/tiznal/issues/3)
 - [#4 Separate editor state from persistence and transport](https://github.com/NeddM/tiznal/issues/4)
-- [#5 Extract Spanish UI strings and add English localization](https://github.com/NeddM/tiznal/issues/5)
-- [#6 Document keyboard shortcuts in both guides](https://github.com/NeddM/tiznal/issues/6)
+- [#5 Use English throughout the app and documentation](https://github.com/NeddM/tiznal/issues/5)
+- [#6 Document keyboard shortcuts in the user guide](https://github.com/NeddM/tiznal/issues/6)
 - [#7 Give compact toolbar controls accessible names](https://github.com/NeddM/tiznal/issues/7)
 
 ### [v0.4.0 · Recoverable storage](https://github.com/NeddM/tiznal/milestone/2)

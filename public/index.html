@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -11,26 +11,26 @@
       <header>
         <img src="/tiznal.svg" alt="" width="36" height="36" />Tiznal<button
           id="theme"
-          title="Cambiar tema"
+          title="Toggle theme"
           data-icon="moon"
         ></button>
       </header>
-      <button class="primary" id="add" data-icon="plus">Nueva nota</button>
+      <button class="primary" id="add" data-icon="plus">New note</button>
       <label class="search" data-icon="search"
         ><input
           id="search"
           type="search"
-          placeholder="Buscar notas"
-          aria-label="Buscar notas"
+          placeholder="Search notes"
+          aria-label="Search notes"
         /><kbd>⌘ K</kbd></label
       >
       <div class="line">
         <small id="count"></small
-        ><button id="sort" title="Ordenar por título" data-icon="sort"></button>
+        ><button id="sort" title="Sort by title" data-icon="sort"></button>
       </div>
-      <nav aria-label="Notas"></nav>
+      <nav aria-label="Notes"></nav>
       <button id="sync" data-icon="sync">
-        <span>Sincronización<output aria-live="polite"></output></span
+        <span>Sync<output aria-live="polite"></output></span
         ><i data-icon="right"></i>
       </button>
     </aside>
@@ -38,41 +38,41 @@
       <section>
         <button
           id="panel"
-          title="Mostrar u ocultar notas"
+          title="Toggle sidebar"
           data-icon="panel"
         ></button
-        ><span id="crumb">Mis notas</span><i data-icon="right"></i
+        ><span id="crumb">My notes</span><i data-icon="right"></i
         ><strong id="name"></strong>
-        <button id="mode" data-icon="eye"><span>Vista previa</span></button
-        ><button id="download" data-icon="down" title="Exportar .md"></button
-        ><button id="remove" data-icon="trash" title="Eliminar nota"></button>
+        <button id="mode" aria-label="Preview" data-icon="eye"><span>Preview</span></button
+        ><button id="download" data-icon="down" title="Export .md"></button
+        ><button id="remove" data-icon="trash" title="Delete note"></button>
       </section>
       <div id="paper">
         <div id="date"></div>
-        <input id="title" placeholder="Sin título" aria-label="Título" />
-        <div id="tools" role="toolbar" aria-label="Formato Markdown">
-          <button data-wrap="**" title="Negrita (⌘ B)"><b>B</b></button
-          ><button data-wrap="*" title="Cursiva (⌘ I)"><em>I</em></button
-          ><button data-wrap="~~" title="Tachado"><s>S</s></button>
+        <input id="title" placeholder="Untitled" aria-label="Title" />
+        <div id="tools" role="toolbar" aria-label="Markdown formatting">
+          <button data-wrap="**" aria-label="Bold" title="Bold (⌘ B)"><b>B</b></button
+          ><button data-wrap="*" aria-label="Italic" title="Italic (⌘ I)"><em>I</em></button
+          ><button data-wrap="~~" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
           <hr />
-          <button data-prefix="# " title="Título principal">H₁</button
-          ><button data-prefix="## " title="Subtítulo">H₂</button>
+          <button data-prefix="# " aria-label="Heading 1" title="Heading 1">H₁</button
+          ><button data-prefix="## " aria-label="Heading 2" title="Heading 2">H₂</button>
           <hr />
-          <button data-prefix="- " title="Lista" data-icon="list"></button
-          ><button data-prefix="- [ ] " title="Tarea" data-icon="check"></button
-          ><button data-prefix="> " title="Cita" data-icon="quote"></button>
+          <button data-prefix="- " aria-label="List" title="List" data-icon="list"></button
+          ><button data-prefix="- [ ] " aria-label="Task" title="Task" data-icon="check"></button
+          ><button data-prefix="> " aria-label="Quote" title="Quote" data-icon="quote"></button>
           <hr />
-          <button data-wrap="&#96;" title="Código" data-icon="code"></button
+          <button data-wrap="&#96;" aria-label="Code" title="Code" data-icon="code"></button
           ><button
             data-wrap="["
             data-end="](https://)"
-            title="Enlace"
+            aria-label="Link" title="Link"
             data-icon="link"
           ></button>
         </div>
         <textarea
-          placeholder="Empieza a escribir en Markdown…"
-          aria-label="Contenido"
+          placeholder="Start writing in Markdown…"
+          aria-label="Content"
         ></textarea>
         <article hidden></article>
       </div>
@@ -81,17 +81,17 @@
       </footer>
     </main>
     <dialog>
-      <button id="close" title="Cerrar" data-icon="close"></button>
-      <h2>Sincronización</h2>
+      <button id="close" title="Close" data-icon="close"></button>
+      <h2>Sync</h2>
       <p id="info"></p>
-      <button class="primary" id="create">Crear cadena</button>
+      <button class="primary" id="create">Create chain</button>
       <input
         id="code"
         autocomplete="off"
-        placeholder="Código de la cadena"
-        aria-label="Código de la cadena"
-      /><button id="join">Unirme y combinar notas</button
-      ><button id="copy">Copiar código</button>
+        placeholder="Chain code"
+        aria-label="Chain code"
+      /><button id="join">Join and merge notes</button
+      ><button id="copy">Copy code</button>
       <p id="error" role="alert"></p>
     </dialog>
     <script type="module" src="/app.js"></script>
