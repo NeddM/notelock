@@ -5,7 +5,9 @@ import { catalog, matches, metadata, organize, pathOf } from "/library.js";
 import { icons } from "/icons.js";
 import { createController } from "/controller.js";
 import { openStorage } from "/storage.js";
-import { newCode, connect } from "/sync.js";
+import { connect } from "/sync.js";
+import { managed } from "/device.js";
+import { setupPairing } from "/pairing.js";
 icons();
 document.documentElement.classList.toggle(
   "dark",
@@ -17,8 +19,7 @@ const $ = (s) => document.querySelector(s),
   title = $("#title"),
   body = $("textarea"),
   status = $("output"),
-  dialog = $("dialog"),
-  code = $("#code");
+  dialog = $("dialog");
 function askVault(setup, submit) {
   const modal = $("#vaultDialog");
   $("#vaultTitle").textContent = setup
@@ -114,7 +115,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   const state = createController({
     initial: storage.initial,
     storage,
-    connect,
+    connect: (code, joining) =>
+      code.startsWith("{") ? managed(JSON.parse(code)) : connect(code, joining),
     report(text) {
       status.textContent = text;
     },
@@ -655,36 +657,12 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $("#sync").onclick = () => {
-    $("#info").textContent = storage.chain
-      ? "This permanent code grants access to all your notes. Keep it private and use it only on your own devices."
-      : "Create a chain or paste a code from another browser. Joining shares all your local notes with the chain.";
-    $("#create").hidden = $("#join").hidden = !!storage.chain;
-    $("#copy").hidden = !storage.chain;
-    code.readOnly = !!storage.chain;
-    code.value = storage.chain || "";
-    $("#error").textContent = "";
-    $("#copy").textContent = "Copy code";
-    if (!dialog.open) dialog.showModal();
-  };
-  $("#close").onclick = () => dialog.close();
-  $("#copy").onclick = async () => {
-    code.select();
-    await navigator.clipboard.writeText(code.value);
-    $("#copy").textContent = "Copied";
-  };
-  $("#create").onclick = async () => {
-    await storage.setChain(newCode());
-
-    $("#sync").onclick();
-    sync();
-  };
-  $("#join").onclick = () => sync(code.value.trim(), true);
+  const pairing = setupPairing({ state, storage, dialog, sync, status });
   status.textContent = storage.chain ? "Connecting…" : "Only in this browser";
   render();
   sync();
   setInterval(() => {
-    if (!locking) sync();
+    if (!locking && !pairing.busy) sync();
   }, 2000);
   await new Promise(() => {});
 });

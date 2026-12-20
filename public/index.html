@@ -156,13 +156,22 @@
       <h2>Sync</h2>
       <p id="info"></p>
       <button class="primary" id="create">Create chain</button>
+      <button id="invite" hidden>Invite device</button>
+      <canvas id="qr" hidden aria-label="Invitation QR code"></canvas>
       <input
         id="code"
         autocomplete="off"
-        placeholder="Chain code"
-        aria-label="Chain code"
+        placeholder="Invitation code"
+        aria-label="Invitation code"
       /><button id="join">Join and merge notes</button
       ><button id="copy">Copy code</button>
+      <button id="scan">Read QR image</button>
+      <input type="file" id="qrImage" accept="image/png,image/jpeg" hidden />
+      <p id="verify"></p>
+      <button id="approve" hidden>Approve matching device</button>
+      <button id="cancelInvite" hidden>Cancel invitation</button>
+      <div id="devices"></div>
+      <button id="leave" hidden>Disconnect this profile</button>
       <p id="error" role="alert"></p>
     </dialog>
     <dialog id="importDialog" aria-labelledby="importHeading">
@@ -265,6 +274,7 @@
         </div>
       </form>
     </dialog>
+    <script src="/scan.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

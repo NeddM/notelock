@@ -655,3 +655,26 @@ article th {
   color: var(--accent);
   font-size: 12px;
 }
+#qr {
+  display: block;
+  width: min(230px, 100%);
+  height: auto;
+  margin: 12px auto;
+}
+#devices p,
+#verify {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#verify {
+  color: var(--accent);
+  font-weight: 600;
+}
+#approve {
+  background: var(--active);
+  color: var(--accent);
+}
+dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}

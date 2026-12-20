@@ -68,16 +68,12 @@ test("two browsers preserve conflicting offline edits", async (t) => {
   await a.click("#sync");
   await a.click("#create");
   await synced(a);
-  const key = await a.inputValue("#code");
-  await a.click("#close");
   assert(
     !fs
       .readFileSync(dir + "/" + fs.readdirSync(dir)[0], "utf8")
       .includes("first"),
   );
-  await b.click("#sync");
-  await b.fill("#code", key);
-  await b.click("#join");
+  await pair(a, b, true);
   await b.waitForSelector('nav:has-text("first")');
   await b.click("#mode");
   await b.waitForSelector("article strong");
@@ -219,9 +215,7 @@ test("preview, cancel, import a vault offline and sync after reconnect", async (
   const b = await browser.newPage();
   b.setDefaultTimeout(12000);
   await b.goto(origin);
-  await b.click("#sync");
-  await b.fill("#code", await a.inputValue("#code"));
-  await b.click("#join");
+  await pair(a, b);
   await b.waitForSelector('nav:has-text("Work / Guide")');
   assert.equal(await b.inputValue("#paper textarea"), "**Welcome**");
 });
@@ -303,11 +297,8 @@ test("trash survives reconnect, restore syncs a copy and purge requires confirma
   await a.click("#sync");
   await a.click("#create");
   await a.waitForSelector('output:has-text("Synced")');
-  await b.click("#sync");
-  await b.fill("#code", await a.inputValue("#code"));
-  await b.click("#join");
+  await pair(a, b);
   await b.waitForSelector('nav:has-text("Recover me")');
-  await a.click("#close");
   await b.context().setOffline(true);
   await a.click("#remove");
   await a.waitForSelector('output:has-text("Synced")');
@@ -477,3 +468,31 @@ test("encrypted profile unlocks offline and exports to an independent clean prof
   await clean.setInputFiles("#restoreFile", path);
   await clean.waitForSelector('nav:has-text("revised text")');
 });
+
+async function pair(a, b, qr = false) {
+  await a.click("#invite");
+  await a.waitForSelector("#qr");
+  await b.click("#sync");
+  const invitation = await a.inputValue("#code");
+  if (qr) {
+    const buffer = await a.locator("#qr").screenshot();
+    await b.setInputFiles("#qrImage", {
+      name: "invite.png",
+      mimeType: "image/png",
+      buffer,
+    });
+    await b.waitForFunction(
+      () => globalThis.document.querySelector("#code").value.length > 0,
+    );
+    assert.equal(await b.inputValue("#code"), invitation);
+  } else await b.fill("#code", invitation);
+  await b.click("#join");
+  await a.waitForSelector("#approve");
+  const fingerprint = (await b.innerText("#verify")).split(": ").pop();
+  assert(fingerprint.length >= 16);
+  assert((await a.innerText("#verify")).includes(fingerprint));
+  await a.click("#approve");
+  await a.waitForSelector("#approve", { state: "hidden" });
+  await b.waitForSelector("#close", { state: "hidden" });
+  await a.click("#close");
+}

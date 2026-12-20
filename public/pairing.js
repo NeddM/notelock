@@ -1,0 +1,211 @@
+import qrcode from "/qr.js";
+import { call, create, invite, claim, approve, fingerprint } from "./device.js";
+
+const $ = (id) => document.getElementById(id);
+function draw(text) {
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const canvas = $("qr"),
+    ctx = canvas.getContext("2d");
+  const size = qr.getModuleCount();
+  canvas.width = canvas.height = (size + 8) * 5;
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "black";
+  for (let i = 0; i < size; i++)
+    for (let j = 0; j < size; j++)
+      if (qr.isDark(i, j)) ctx.fillRect((j + 4) * 5, (i + 4) * 5, 5, 5);
+}
+async function scan(file) {
+  const image = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1, 1400 / Math.max(image.width, image.height));
+  canvas.width = image.width * scale;
+  canvas.height = image.height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const decoded = window.jsQR(pixels.data, pixels.width, pixels.height);
+  if (!decoded?.data.startsWith("tz1."))
+    throw Error("No Tiznal invitation found.");
+  return decoded.data;
+}
+export function setupPairing({ state, storage, dialog, sync, status }) {
+  let busy = false,
+    guest,
+    profile,
+    ticket,
+    request,
+    listed = "";
+  const code = $("code");
+  const visible = (id, show) => ($(id).hidden = !show);
+  function resetTicket() {
+    ticket = request = null;
+    code.value = "";
+    $("verify").textContent = "";
+    for (const id of ["approve", "cancelInvite", "qr", "copy"])
+      visible(id, false);
+  }
+  function show() {
+    resetTicket();
+    listed = "";
+    guest = null;
+    const account = storage.chain;
+    profile = account?.startsWith("{") ? JSON.parse(account) : null;
+    $("devices").replaceChildren();
+    $("error").textContent = "";
+    $("info").textContent = profile
+      ? "Only approve a device after comparing its fingerprint on both screens."
+      : account
+        ? "Legacy chain. Back up and sync all profiles before disconnecting. Old shared codes still work on the legacy server."
+        : "Create a chain or enter a two-minute invitation. Joining shares all your local notes.";
+    code.readOnly = !!account;
+    for (const id of ["create", "join", "scan", "code"]) visible(id, !account);
+    visible("leave", !!account);
+    visible("invite", false);
+    if (!dialog.open) dialog.showModal();
+  }
+  async function run(fn) {
+    if (busy) return;
+    busy = true;
+    $("error").textContent = "";
+    try {
+      await fn();
+    } catch (error) {
+      $("error").textContent = error.message;
+    } finally {
+      busy = false;
+    }
+  }
+  function bind(id, fn) {
+    $(id).onclick = () => run(fn);
+  }
+  $("sync").onclick = () => {
+    show();
+    run(refresh);
+  };
+  $("close").onclick = () => {
+    if (!busy) dialog.close();
+  };
+  dialog.oncancel = (e) => {
+    if (busy) e.preventDefault();
+  };
+  dialog.onclose = () => {
+    guest = null;
+    resetTicket();
+  };
+  bind("create", async () => {
+    if (state.pending || state.failed) throw Error("Finish saving first.");
+    const owner = await create(state.db);
+    await storage.setChain(JSON.stringify(owner));
+    show();
+    await sync();
+    await refresh();
+  });
+  bind("invite", async () => {
+    ticket = await invite(profile);
+    code.value = ticket.code;
+    draw(ticket.code);
+    for (const id of ["code", "qr", "copy", "cancelInvite"]) visible(id, true);
+    $("copy").textContent = "Copy code";
+    visible("invite", false);
+    await refresh();
+  });
+  bind("copy", async () => {
+    await navigator.clipboard.writeText(code.value);
+    $("copy").textContent = "Copied";
+  });
+  bind("cancelInvite", async () => {
+    await call(profile, "cancel");
+    show();
+    await refresh();
+  });
+  bind("approve", async () => {
+    if (!request) return;
+    await approve(profile, request);
+    show();
+    await refresh();
+  });
+  $("scan").onclick = () => $("qrImage").click();
+  $("qrImage").onchange = () =>
+    run(async () => {
+      const file = $("qrImage").files[0];
+      $("qrImage").value = "";
+      if (file) code.value = await scan(file);
+    });
+  bind("join", async () => {
+    guest = await claim(code.value.trim());
+    $("verify").textContent =
+      "Compare on the owner screen: " + (await fingerprint(guest.member));
+    for (const id of ["code", "create", "join", "scan"]) visible(id, false);
+    $("info").textContent =
+      "Keep this dialog open while the owner approves this device.";
+  });
+  bind("leave", async () => {
+    if (state.busy || state.failed || state.pending)
+      throw Error("Wait for syncing and saving to finish.");
+    if (
+      !confirm(
+        "Keep local notes and disconnect? Unsynced edits will stay here. Disconnecting an owner loses management access. Other devices keep their copies.",
+      )
+    )
+      return;
+    await storage.setChain(null);
+    status.textContent = "Only in this browser";
+    show();
+  });
+  async function refresh() {
+    if (guest) {
+      try {
+        const result = await call(guest, "wait");
+        if (!result.waiting) await sync(JSON.stringify(guest), true);
+      } catch (error) {
+        if (error.status === 403) show();
+        throw error;
+      }
+      return;
+    }
+    if (!profile) return;
+    const group = await call(profile, "list");
+    const owner = group.owner === profile.member.id;
+    visible("invite", owner && !ticket);
+    if ((request || ticket) && !group.pending) {
+      show();
+      $("error").textContent = "Invitation expired or cancelled.";
+      return;
+    }
+    if (group.pending && owner) {
+      request = group.pending.member;
+      visible("cancelInvite", true);
+      visible("approve", !!request);
+      $("verify").textContent = request
+        ? "Check fingerprint: " + (await fingerprint(request))
+        : "Expires in " +
+          Math.max(0, Math.ceil((group.pending.until - Date.now()) / 1000)) +
+          " seconds";
+    }
+    if (listed === group.rev) return;
+    const rows = [];
+    for (const m of group.members) {
+      const row = document.createElement("p");
+      row.textContent =
+        (group.owner === m.id ? "Owner" : "Device") +
+        (profile.member.id === m.id ? " (this profile)" : "") +
+        " · " +
+        (await fingerprint(m));
+      rows.push(row);
+    }
+    $("devices").replaceChildren(...rows);
+    listed = group.rev;
+  }
+  setInterval(() => {
+    if (dialog.open && !busy && (guest || profile)) run(refresh);
+  }, 1200);
+  return {
+    get busy() {
+      return busy;
+    },
+  };
+}
