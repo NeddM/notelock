@@ -18,7 +18,7 @@ navigator.serviceWorker.register("/sw.js");
 navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   if (!lock) {
     document.body.textContent =
-      "Tiznal está abierto en otra pestaña. Ciérrala y recarga esta página.";
+      "Tiznal is open in another tab. Close it and reload this page.";
     return;
   }
   const uuid = () => crypto.randomUUID(),
@@ -34,7 +34,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   };
   $("#sort").onclick = () => {
     alpha = !alpha;
-    $("#sort").title = alpha ? "Ordenar por fecha" : "Ordenar por título";
+    $("#sort").title = alpha ? "Sort by date" : "Sort by title";
     render(false);
   };
   document.addEventListener("keydown", (e) => {
@@ -66,7 +66,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       failed = false;
     } catch {
       failed = true;
-      status.textContent = "Sin espacio. Exporta tus cambios.";
+      status.textContent = "Storage full. Export your changes.";
     }
   }
   const current = () => db.notes.find((x) => x.id === active);
@@ -90,8 +90,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     render(add || del);
     if (!failed)
       status.textContent = secret
-        ? "Guardado local · Pendiente"
-        : "Guardado local";
+        ? "Saved locally · Sync pending"
+        : "Saved locally";
   }
   function render(reset = true) {
     const note = current();
@@ -109,17 +109,17 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       chars = Array.from(body.value).length;
     $("#stats").textContent =
       words +
-      (words === 1 ? " palabra" : " palabras") +
+      (words === 1 ? " word" : " words") +
       " · " +
       chars +
-      (chars === 1 ? " carácter" : " caracteres");
+      (chars === 1 ? " character" : " characters");
     const nav = $("nav");
     nav.replaceChildren();
-    $("#count").textContent = "NOTAS　" + db.notes.length;
-    $("#name").textContent = title.value || "Sin título";
+    $("#count").textContent = "NOTES　" + db.notes.length;
+    $("#name").textContent = title.value || "Untitled";
     $("#date").textContent = new Date(
       note?.time || Date.now(),
-    ).toLocaleDateString("es-ES", {
+    ).toLocaleDateString("en-US", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -129,7 +129,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     for (const x of db.notes)
       groups.set(x.group, (groups.get(x.group) || 0) + 1);
     for (const x of alpha
-      ? [...db.notes].sort((a, b) => a.title.localeCompare(b.title, "es"))
+      ? [...db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
       : db.notes) {
       if (
         !(x.title + " " + x.text)
@@ -141,11 +141,11 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         label = document.createElement("strong"),
         snippet = document.createElement("span");
       label.textContent =
-        (groups.get(x.group) > 1 ? "⚠ Versión · " : "") +
-        (x.title || "Sin título");
-      snippet.textContent = x.text.slice(0, 70) || "Nota vacía";
+        (groups.get(x.group) > 1 ? "⚠ Version · " : "") +
+        (x.title || "Untitled");
+      snippet.textContent = x.text.slice(0, 70) || "Empty note";
       const time = document.createElement("time");
-      time.textContent = new Date(x.time).toLocaleString("es-ES", {
+      time.textContent = new Date(x.time).toLocaleString("en-US", {
         day: "numeric",
         month: "short",
         hour: "2-digit",
@@ -163,8 +163,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     if (!nav.childElementCount) {
       const p = document.createElement("p");
       p.textContent = db.notes.length
-        ? "No hay coincidencias."
-        : "Escribe en el editor o pulsa «Nueva nota» para empezar.";
+        ? "No matches found."
+        : "Start typing or select New note.";
       nav.append(p);
     }
   }
@@ -178,7 +178,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   $("#remove").onclick = () => {
     if (
       current() &&
-      confirm("¿Eliminar esta versión de la nota en toda la cadena?")
+      confirm("Delete this version from every browser in the chain?")
     )
       edit(false, true);
   };
@@ -188,7 +188,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     preview = !preview;
     body.hidden = $("#tools").hidden = preview;
     $("article").hidden = !preview;
-    $("#mode span").textContent = preview ? "Editar" : "Vista previa";
+    $("#mode").setAttribute("aria-label", preview ? "Edit" : "Preview");
+    $("#mode span").textContent = preview ? "Edit" : "Preview";
     render(false);
   };
   $("#tools").onclick = (e) => {
@@ -214,7 +215,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     a.href = URL.createObjectURL(
       new Blob([body.value], { type: "text/markdown" }),
     );
-    a.download = (title.value || "Nota") + ".md";
+    a.download = (title.value || "Note") + ".md";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -225,7 +226,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       const { other, push } = await connect(candidate, joining);
       if (other) {
         if (!joining && same(db, other)) {
-          status.textContent = "✓ Sincronizado";
+          status.textContent = "✓ Synced";
           return;
         }
         const old = current();
@@ -243,40 +244,39 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
           dialog.close();
         }
         if (same(db, other)) {
-          status.textContent = "✓ Sincronizado";
+          status.textContent = "✓ Synced";
           return;
         }
       }
       const snapshot = JSON.stringify(db);
       await push(snapshot);
-      if (snapshot === JSON.stringify(db))
-        status.textContent = "✓ Sincronizado";
+      if (snapshot === JSON.stringify(db)) status.textContent = "✓ Synced";
     } catch {
       if (joining)
         $("#error").textContent =
-          "Comprueba el código y la conexión al servidor.";
-      else status.textContent = "Pendiente · Reintentando…";
+          "Check your code and connection to the server.";
+      else status.textContent = "Pending · Retrying…";
     } finally {
       busy = false;
     }
   }
   $("#sync").onclick = () => {
     $("#info").textContent = secret
-      ? "Este código permanente da acceso a todas tus notas. Compártelo solo con tus dispositivos y guárdalo en privado."
-      : "Crea una cadena o pega el código de otro navegador. Al unirte se compartirán todas tus notas locales.";
+      ? "This permanent code grants access to all your notes. Keep it private and use it only on your own devices."
+      : "Create a chain or paste a code from another browser. Joining shares all your local notes with the chain.";
     $("#create").hidden = $("#join").hidden = !!secret;
     $("#copy").hidden = !secret;
     code.readOnly = !!secret;
     code.value = secret || "";
     $("#error").textContent = "";
-    $("#copy").textContent = "Copiar código";
+    $("#copy").textContent = "Copy code";
     if (!dialog.open) dialog.showModal();
   };
   $("#close").onclick = () => dialog.close();
   $("#copy").onclick = async () => {
     code.select();
     await navigator.clipboard.writeText(code.value);
-    $("#copy").textContent = "Copiado";
+    $("#copy").textContent = "Copied";
   };
   $("#create").onclick = () => {
     secret = newCode();
@@ -285,7 +285,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     sync();
   };
   $("#join").onclick = () => sync(code.value.trim(), true);
-  status.textContent = secret ? "Conectando…" : "Solo en este navegador";
+  status.textContent = secret ? "Connecting…" : "Only in this browser";
   render();
   sync();
   setInterval(() => sync(), 2000);

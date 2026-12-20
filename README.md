@@ -1,8 +1,8 @@
 # Tiznal
 
-[![Tests](https://github.com/NeddM/tiznal/actions/workflows/tests.yml/badge.svg)](https://github.com/NeddM/tiznal/actions/workflows/tests.yml) · [Español](docs/README.es.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
+[![Tests](https://github.com/NeddM/tiznal/actions/workflows/tests.yml/badge.svg)](https://github.com/NeddM/tiznal/actions/workflows/tests.yml) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
-Write Markdown offline and sync changes between browser profiles without creating an account. Tiznal saves edits in the browser and encrypts the collection before sending it to the local Node server. The interface is currently in Spanish.
+Write Markdown offline and sync changes between browser profiles without creating an account. Tiznal saves edits in the browser and encrypts the collection before sending it to the local Node server.
 
 **Experimental alpha.** Use sample notes while testing. Notes and the permanent sync code are stored in plaintext in your browser. Keep the server on loopback. Read the [security limitations](SECURITY.md) before pairing browsers.
 
@@ -23,13 +23,20 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Keep the same host and port to acc
 
 ## Pair two browsers
 
-1. Write a sample note. Choose **Sincronización → Crear cadena**. Wait for **Sincronizado** and copy the code privately.
-2. Open the same URL in another browser profile on this computer. Choose **Sincronización**, paste the code and select **Unirme y combinar notas**. This shares **all** local notes in that profile with the chain.
+1. Write a sample note. Choose **Sync → Create chain**. Wait for **Synced** and copy the code privately.
+2. Open the same URL in another browser profile on this computer. Choose **Sync**, paste the code and select **Join and merge notes**. This shares **all** local notes in that profile with the chain.
 3. Edit either copy. Active pages check for updates every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Compare both versions before manually discarding either one.
 
 ## Writing
 
-Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Vista previa** to render Markdown. The download button exports the current note as a .md file.
+Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Preview** to render Markdown. The download button exports the current note as a .md file.
+
+| Action | Shortcut | Focus requirement |
+| --- | --- | --- |
+| Search notes | `Ctrl+K` / `Cmd+K` | Anywhere (when no dialog is open) |
+| Bold | `Ctrl+B` / `Cmd+B` | Note editor |
+| Italic | `Ctrl+I` / `Cmd+I` | Note editor |
+| Move from title to editor | `Enter` | Note title (outside preview) |
 
 ![Dark theme with rendered Markdown](docs/preview.png)
 

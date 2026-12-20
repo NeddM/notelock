@@ -29,7 +29,7 @@ async function launch(t) {
   return { browser, dir };
 }
 
-test("dos navegadores y conflicto offline", async (t) => {
+test("two browsers preserve conflicting offline edits", async (t) => {
   const { browser, dir } = await launch(t);
   const [a, b] = await Promise.all([browser.newPage(), browser.newPage()]);
   for (const p of [a, b]) {
@@ -38,9 +38,17 @@ test("dos navegadores y conflicto offline", async (t) => {
     await p.goto(origin);
     await p.locator("output").filter({ hasText: /\S/ }).waitFor();
   }
-  const synced = (p) => p.waitForSelector('output:has-text("Sincronizado")');
-  await a.fill("#title", "Privada");
-  await a.fill("textarea", "**primera**");
+  const synced = (p) => p.waitForSelector('output:has-text("Synced")');
+  assert.equal(await a.locator("html").getAttribute("lang"), "en");
+  assert.equal(await a.locator("#add").innerText(), "New note");
+  const checkToolbar = async () => {
+    await a.getByRole("button", { name: "Bold", exact: true }).waitFor();
+    await a.getByRole("button", { name: "Preview", exact: true }).click();
+    await a.getByRole("button", { name: "Edit", exact: true }).click();
+  };
+  await checkToolbar();
+  await a.fill("#title", "Private");
+  await a.fill("textarea", "**first**");
   await a.click("#theme");
   await a.click("#theme");
   if (process.env.UI_CAPTURE)
@@ -48,6 +56,7 @@ test("dos navegadores y conflicto offline", async (t) => {
   await a.setViewportSize({ width: 390, height: 790 });
   await a.click("nav button");
   assert(await a.isVisible("textarea"));
+  await checkToolbar();
   await a.click("#panel");
   await a.setViewportSize({ width: 1280, height: 720 });
   await a.fill("#search", "zzz");
@@ -64,31 +73,31 @@ test("dos navegadores y conflicto offline", async (t) => {
   assert(
     !fs
       .readFileSync(dir + "/" + fs.readdirSync(dir)[0], "utf8")
-      .includes("primera"),
+      .includes("first"),
   );
   await b.click("#sync");
   await b.fill("#code", key);
   await b.click("#join");
-  await b.waitForSelector('nav:has-text("primera")');
+  await b.waitForSelector('nav:has-text("first")');
   await b.click("#mode");
   await b.waitForSelector("article strong");
   await b.click("#mode");
-  await b.fill("textarea", "segunda");
-  await a.waitForSelector('nav:has-text("segunda")');
+  await b.fill("textarea", "second");
+  await a.waitForSelector('nav:has-text("second")');
   for (const p of [a, b]) await p.context().setOffline(true);
-  await a.fill("textarea", "rama A");
-  await b.fill("textarea", "rama B");
+  await a.fill("textarea", "branch A");
+  await b.fill("textarea", "branch B");
   await a.reload();
   assert.equal(await a.title(), "Tiznal");
   assert.equal(
     await a.locator("header img").evaluate((img) => img.naturalWidth > 0),
     true,
   );
-  await a.waitForSelector('nav:has-text("rama A")');
+  await a.waitForSelector('nav:has-text("branch A")');
   for (const p of [a, b]) await p.context().setOffline(false);
   for (const p of [a, b])
     for (const x of ["A", "B"])
-      await p.waitForSelector('nav:has-text("rama ' + x + '")');
+      await p.waitForSelector('nav:has-text("branch ' + x + '")');
 });
 
 // Synthetic profile. The encrypted packet was produced by public/sync.js
@@ -131,7 +140,7 @@ test("alpha profile survives a stale write, duplicate delivery and reload", asyn
     await route.continue();
   });
   const check = async () => {
-    await page.locator("output").filter({ hasText: "Sincronizado" }).waitFor();
+    await page.locator("output").filter({ hasText: "Synced" }).waitFor();
     const { origins } = await page.context().storageState();
     const state = Object.fromEntries(
       origins
