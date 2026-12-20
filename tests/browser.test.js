@@ -346,3 +346,39 @@ test("restore a previous version after reload and keep the replaced text", async
   await p.click("#history");
   assert.equal(await p.locator("#items pre").first().textContent(), "Later");
 });
+
+test("keyboard favorites and pins survive reload, filtering and trash", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(7500);
+  p.on("dialog", (d) => d.accept());
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.fill("#title", "Zebra");
+  await p.press("#favorite", "Space");
+  await p.press("#pinned", "Enter");
+  await p.click("#add");
+  await p.fill("#title", "Ant");
+  await p.waitForSelector('output:has-text("Saved locally")');
+  await p.reload();
+  await p.click("#sort");
+  assert.match(
+    await p.locator("nav strong").first().innerText(),
+    /Pinned.*Zebra/,
+  );
+  await p.fill("#search", "Ant");
+  assert.equal(await p.locator("nav button").count(), 1);
+  await p.fill("#search", "");
+  await p.click("#favorites");
+  assert.equal(await p.locator("nav button").count(), 1);
+  await p.click("nav button");
+  await p.click("#remove");
+  await p.waitForSelector('output:has-text("Saved locally")');
+  assert.equal(await p.locator("nav button").count(), 0);
+  await p.click("#trash");
+  await p.click("#items summary");
+  await p.click('#items button:has-text("Restore")');
+  await p.waitForSelector('nav:has-text("Zebra")');
+  assert.equal(await p.getAttribute("#pinned", "aria-pressed"), "true");
+  assert.equal(await p.getAttribute("#favorite", "aria-pressed"), "true");
+});

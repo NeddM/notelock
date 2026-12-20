@@ -514,3 +514,31 @@ aside > .line button {
 #organize:disabled {
   opacity: 0.55;
 }
+.meta button[aria-pressed="true"],
+.filters button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--active);
+}
+button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.meta button:disabled {
+  opacity: 0.5;
+}
+#date {
+  margin-right: auto;
+}
+#organize {
+  margin-left: 0;
+}
+@media (max-width: 850px) {
+  .meta {
+    flex-wrap: wrap;
+  }
+  #date {
+    width: 100%;
+  }
+  #organize {
+    max-width: 65%;
+  }
+}

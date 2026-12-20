@@ -1,4 +1,6 @@
 export interface Note {
+  favorite?: boolean;
+  pinned?: boolean;
   folder?: { id: string; name: string }[];
   tags?: string[];
   group: string;

@@ -25,7 +25,13 @@
         /><kbd>⌘ K</kbd></label
       >
       <div class="filters">
-        <select id="folderFilter" aria-label="Filter by folder"></select
+        <button
+          id="favorites"
+          aria-pressed="false"
+          title="Favorites only"
+          data-icon="star"
+        ></button
+        ><select id="folderFilter" aria-label="Filter by folder"></select
         ><select id="tagFilter" aria-label="Filter by tag"></select>
       </div>
       <div class="line">
@@ -59,6 +65,18 @@
         <button id="compare" hidden>Compare conflicting versions</button>
         <div class="meta">
           <div id="date"></div>
+          <button
+            id="favorite"
+            title="Favorite"
+            aria-pressed="false"
+            data-icon="star"
+          ></button
+          ><button
+            id="pinned"
+            title="Pin note"
+            aria-pressed="false"
+            data-icon="pin"
+          ></button>
           <button id="organize" title="Organize note">Folder &amp; tags</button>
         </div>
         <input id="title" placeholder="Untitled" aria-label="Title" />

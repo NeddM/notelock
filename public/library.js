@@ -10,6 +10,13 @@ const validName = (s) =>
   Array.from(s).every((c) => c.charCodeAt(0) >= 32);
 export function metadata(note) {
   const result = {};
+  for (const flag of ["favorite", "pinned"]) {
+    if (note?.[flag] !== undefined) {
+      if (typeof note[flag] !== "boolean")
+        throw Error("Invalid note preference.");
+      result[flag] = note[flag];
+    }
+  }
   if (note?.folder !== undefined) {
     const folder = note.folder;
     if (

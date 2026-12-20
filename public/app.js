@@ -119,7 +119,25 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     el.value = previous;
     if (el.selectedIndex < 0) el.selectedIndex = 0;
   }
+  let favoritesOnly = false;
+  $("#favorites").onclick = () => {
+    favoritesOnly = !favoritesOnly;
+    render(false);
+  };
+  for (const flag of ["favorite", "pinned"]) {
+    $("#" + flag).onclick = () => {
+      const note = current();
+      if (!note) return;
+      active = state.edit(note, {
+        title: note.title,
+        text: note.text,
+        [flag]: !note[flag],
+      });
+      render(false);
+    };
+  }
   function clearFilters() {
+    favoritesOnly = false;
     folder.value = tag.value = "";
   }
   folder.onchange = tag.onchange = () => render(false);
@@ -205,10 +223,20 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     for (const x of state.db.notes)
       groups.set(x.group, (groups.get(x.group) || 0) + 1);
     $("#compare").hidden = !(groups.get(note?.group) > 1);
-    for (const x of alpha
-      ? [...state.db.notes].sort((a, b) => a.title.localeCompare(b.title, "en"))
-      : state.db.notes) {
+    $("#favorites").setAttribute("aria-pressed", String(favoritesOnly));
+    for (const flag of ["favorite", "pinned"]) {
+      const button = $("#" + flag);
+      button.disabled = !note;
+      button.setAttribute("aria-pressed", String(Boolean(note?.[flag])));
+    }
+    const sorted = [...state.db.notes].sort(
+      (a, b) =>
+        Number(!!b.pinned) - Number(!!a.pinned) ||
+        (alpha ? a.title.localeCompare(b.title, "en") : b.time - a.time),
+    );
+    for (const x of sorted) {
       if (
+        (favoritesOnly && !x.favorite) ||
         !matches(x, folder.value, tag.value) ||
         !(x.title + " " + x.text)
           .toLowerCase()
@@ -219,6 +247,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
         label = document.createElement("strong"),
         snippet = document.createElement("span");
       label.textContent =
+        (x.pinned ? "Pinned · " : "") +
+        (x.favorite ? "★ " : "") +
         (groups.get(x.group) > 1 ? "⚠ Version · " : "") +
         (x.title || "Untitled");
       snippet.textContent = x.text.slice(0, 70) || "Empty note";
