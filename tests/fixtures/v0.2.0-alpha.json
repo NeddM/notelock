@@ -1,0 +1,50 @@
+{
+  "profile": {
+    "clock": {
+      "local": 2
+    },
+    "notes": [
+      {
+        "id": "local-id",
+        "group": "local-group",
+        "w": "local",
+        "n": 2,
+        "time": 200,
+        "title": "Viaje",
+        "text": "Café"
+      }
+    ]
+  },
+  "chain": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+  "path": "/sync/4bb06f8e4e3a7715d201d573d0aa423762e55dabd61a2c02278fa56cc6d294e0",
+  "snapshot": {
+    "rev": "alpha",
+    "body": "L5O5CSOTJQ6nl95eEbFXJeRB/Bj6w/D8F7SJlIJgQWD2fOWfLZC8BtSlj1zkwbxf5wkNnA2il/MtSzZKHbO9x+G7J+L/iO/MKgJXsNmmUxLklcNqhgvFMPexEt/X8aWcadoL6sqH9zTgDRTK1eswOQOgLpNvJaqksOmG7gPL2dOUsto7JarQ1uv/oZz0yXXgvPBRyRcf7S6UIzhaAOjkKdo="
+  },
+  "merged": {
+    "clock": {
+      "local": 2,
+      "remote": 1
+    },
+    "notes": [
+      {
+        "id": "local-id",
+        "group": "local-group",
+        "w": "local",
+        "n": 2,
+        "time": 200,
+        "title": "Viaje",
+        "text": "Café"
+      },
+      {
+        "id": "remote-id",
+        "group": "remote-group",
+        "w": "remote",
+        "n": 1,
+        "time": 100,
+        "title": "Lista",
+        "text": "Pan"
+      }
+    ]
+  }
+}
