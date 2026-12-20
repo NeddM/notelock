@@ -1,4 +1,4 @@
-const cacheName = "tiznal-v5";
+const cacheName = "tiznal-v6";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -8,6 +8,7 @@ self.oninstall = (e) =>
           "/",
           "/tiznal.svg",
           "/app.js",
+          "/import.js",
           "/icons.js",
           "/sync.js",
           "/model.js",

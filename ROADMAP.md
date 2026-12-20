@@ -23,6 +23,7 @@ Make changes safe to review while keeping existing browser profiles and encrypte
 - [#5 Use English throughout the app and documentation](https://github.com/NeddM/tiznal/issues/5)
 - [#6 Document keyboard shortcuts in the user guide](https://github.com/NeddM/tiznal/issues/6)
 - [#7 Give compact toolbar controls accessible names](https://github.com/NeddM/tiznal/issues/7)
+- [#37 Import Markdown folders from Obsidian, Joplin and other editors](https://github.com/NeddM/tiznal/issues/37)
 
 ### [v0.4.0 · Recoverable storage](https://github.com/NeddM/tiznal/milestone/2)
 

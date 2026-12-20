@@ -1,3 +1,4 @@
+import { readMarkdown, planImport, importBatch } from "/import.js";
 import { icons } from "/icons.js";
 import { load, save, merge, same } from "/model.js";
 import { newCode, connect } from "/sync.js";
@@ -38,7 +39,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     render(false);
   };
   document.addEventListener("keydown", (e) => {
-    if (dialog.open || !(e.metaKey || e.ctrlKey)) return;
+    if ($("dialog[open]") || !(e.metaKey || e.ctrlKey)) return;
     const k = e.key.toLowerCase();
     if (k === "k") {
       e.preventDefault();
@@ -168,6 +169,97 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       nav.append(p);
     }
   }
+  const importer = $("#importDialog"),
+    summary = $("#summary"),
+    accept = $("#accept");
+  let selection,
+    reviewed,
+    generation = 0;
+  function review() {
+    reviewed = planImport(db, selection);
+    const { notes, duplicates, skipped } = reviewed;
+    summary.textContent =
+      "Ready to import: " +
+      notes.length +
+      " · Duplicates: " +
+      duplicates +
+      " · Skipped: " +
+      skipped;
+    $("#titles").textContent =
+      notes
+        .slice(0, 20)
+        .map((n) => n.title)
+        .join("\n") + (notes.length > 20 ? "\n…" : "");
+    accept.disabled = !notes.length || failed;
+    if (failed)
+      summary.textContent = "Save or export pending changes before importing.";
+  }
+  $("#openImport").onclick = () => importer.showModal();
+  $("#cancelImport").onclick = () => importer.close();
+  importer.onclose = () => {
+    generation++;
+    selection = reviewed = null;
+    summary.textContent = $("#titles").textContent = "";
+    accept.disabled = true;
+  };
+  $("#chooseFiles").onclick = () => $("#files").click();
+  $("#chooseFolder").onclick = () => $("#folder").click();
+  $("#chooseFolder").hidden = !("webkitdirectory" in $("#folder"));
+  let reading = false;
+  for (const picker of importer.querySelectorAll("input")) {
+    picker.onchange = async () => {
+      if (!picker.files.length || reading) return;
+      const id = generation;
+      reading = true;
+      accept.disabled = true;
+      summary.textContent = "Reading Markdown…";
+      $("#titles").textContent = "";
+      const files = Array.from(picker.files);
+      picker.value = "";
+      try {
+        const result = await readMarkdown(files);
+        if (id === generation && importer.open) {
+          selection = result;
+          review();
+        }
+      } catch (error) {
+        if (id === generation) summary.textContent = error.message;
+      } finally {
+        reading = false;
+      }
+    };
+  }
+  accept.onclick = () => {
+    if (!selection || failed || reading) return;
+    const plan = planImport(db, selection);
+    if (JSON.stringify(plan) !== JSON.stringify(reviewed)) {
+      review();
+      summary.textContent =
+        "Notes changed. Review again. " + summary.textContent;
+      return;
+    }
+    if (!plan.notes.length) return;
+    let next;
+    try {
+      next = importBatch(db, plan);
+      save(next);
+    } catch (error) {
+      summary.textContent =
+        error.name === "QuotaExceededError"
+          ? "Browser storage full. No notes imported."
+          : error.message;
+      return;
+    }
+    db = next;
+    active = db.notes[0].id;
+    $("#search").value = "";
+    importer.close();
+    render();
+    status.textContent = secret
+      ? "Saved locally · Sync pending"
+      : "Saved locally";
+    if (narrow()) focus(true);
+  };
   $("#add").onclick = () => {
     $("#search").value = "";
     if (preview) $("#mode").click();

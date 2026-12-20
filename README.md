@@ -27,6 +27,18 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Keep the same host and port to acc
 2. Open the same URL in another browser profile on this computer. Choose **Sync**, paste the code and select **Join and merge notes**. This shares **all** local notes in that profile with the chain.
 3. Edit either copy. Active pages check for updates every two seconds. To try offline editing, stop the server after the initial page load, edit the same note in both profiles and restart the server. Compare both versions before manually discarding either one.
 
+## Import notes
+
+Choose **Import** in the sidebar. Use **Choose files** for UTF-8 Markdown files (.md or .markdown), or **Choose folder** for a directory including its subfolders.
+
+- **Obsidian** — select the vault folder. Tiznal skips dot-prefixed folders such as .obsidian.
+- **Joplin** — export the notes as Markdown and select the exported folder. JEX archives and live databases are unsupported.
+- **Other editors** — select Markdown files or an extracted Markdown export. Do not select unrelated private folders.
+
+Review the counts and first 20 titles. Choose **Cancel** to discard the selection or **Import notes** to save the batch locally. If paired, the notes also sync to the chain. Start with a small sample and keep your originals.
+
+Subfolders become part of the title, as in *Work / Guide*. Identical title and text pairs are skipped. Different text under the same title gets a numbered copy. Front matter and wiki links remain text. Attachments, plugin behavior and link resolution are outside this importer. Dot-prefixed paths and other file extensions are skipped. Keep the entire serialized collection below 4 MB. A failed batch leaves the previous collection intact.
+
 ## Writing
 
 Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Preview** to render Markdown. The download button exports the current note as a .md file.
