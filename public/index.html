@@ -48,9 +48,11 @@
         <button id="mode" aria-label="Preview" data-icon="eye">
           <span>Preview</span></button
         ><button id="download" data-icon="down" title="Export .md"></button
-        ><button id="history" title="Version history">History</button><button id="remove" data-icon="trash" title="Move to trash"></button>
+        ><button id="history" title="Version history">History</button
+        ><button id="remove" data-icon="trash" title="Move to trash"></button>
       </section>
       <div id="paper">
+        <button id="compare" hidden>Compare conflicting versions</button>
         <div id="date"></div>
         <input id="title" placeholder="Untitled" aria-label="Title" />
         <div id="tools" role="toolbar" aria-label="Markdown formatting">
@@ -157,6 +159,28 @@
       <h2 id="recoveryTitle">Trash</h2>
       <p id="recoveryInfo"></p>
       <div id="items"></div>
+    </dialog>
+    <dialog id="conflict" aria-labelledby="compareTitle">
+      <h2 id="compareTitle">Compare versions</h2>
+      <p>
+        Review two versions and edit the combined draft. Other versions stay
+        separate.
+      </p>
+      <div id="versions">
+        <pre id="left"></pre>
+        <pre id="right"></pre>
+      </div>
+      <input
+        id="draftTitle"
+        aria-label="Combined title"
+        placeholder="Untitled"
+      />
+      <textarea id="draft" aria-label="Combined text"></textarea>
+      <p role="alert" id="compareError"></p>
+      <div class="line">
+        <button id="cancelMerge">Cancel</button
+        ><button class="primary" id="resolve">Replace both versions</button>
+      </div>
     </dialog>
     <script type="module" src="/app.js"></script>
   </body>

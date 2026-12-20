@@ -35,3 +35,32 @@ test("failed persistence blocks sync even when a previous push completes", async
   assert.match(log.at(-1), /Save failed/);
   assert(!log.some((x) => x.includes("Synced")));
 });
+
+test("a third concurrent edit survives resolution of a selected pair", async () => {
+  const notes = ["a", "b", "c"].map((w) => ({
+    w,
+    id: w,
+    group: "shared",
+    n: 1,
+    title: w,
+    text: w,
+    time: 1,
+  }));
+  const c = createController({
+    initial: { clock: { a: 1, b: 1, c: 1 }, notes },
+    storage: { save() {} },
+    report() {},
+  });
+  await c.replaceVersions(notes.slice(0, 2), {
+    title: "draft",
+    text: "combined",
+  });
+  assert.deepEqual(
+    c.db.notes.map((x) => x.text),
+    ["combined", "c"],
+  );
+  await assert.rejects(
+    c.replaceVersions(notes.slice(0, 2), notes[0]),
+    /changed/,
+  );
+});

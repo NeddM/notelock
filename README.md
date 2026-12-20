@@ -75,3 +75,7 @@ Removing a note from a chain hides it on connected browsers. Each updated profil
 ## Local version history
 
 Choose **History** to inspect and restore prior revisions of the current note. Each saved edit can create a revision, including individual keystrokes. Restoring creates a fresh revision that syncs. Previous versions remain local, up to 30 per note and 8 MB overall. Older entries may be discarded, and the browser may drop history to save the current collection if space runs out. History is not an independent backup.
+
+## Resolve conflicting edits
+
+Select a version in the sidebar and choose **Compare conflicting versions**. Review the two originals and edit the proposed title and text. Cancel leaves both untouched. Confirm **Replace both versions** to sync the combined revision. A third branch remains available for separate review. If either original has changed, copy your draft before reopening the comparison.
