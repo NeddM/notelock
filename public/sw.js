@@ -1,4 +1,4 @@
-const cacheName = "tiznal-v20";
+const cacheName = "tiznal-v21";
 self.oninstall = (e) =>
   e.waitUntil(
     caches

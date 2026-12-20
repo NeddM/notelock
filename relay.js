@@ -74,12 +74,38 @@ export function relay(dir, now = Date.now) {
       return { waiting: true };
     if (!self) return denied;
     const owner = data.owner === actor;
-    if (action === "read" || action === "wait")
+    const patches = data.patches || [];
+    if (action === "pull") {
+      const remaining =
+        1048576 - patches.reduce((sum, p) => sum + p.body.length, 0);
+      const info = {
+        rev: data.rev,
+        budget: patches.length >= 32 ? 0 : remaining,
+      };
+      if (rev === data.rev) return info;
+      const start = patches.findIndex((p) => p.base === rev);
+      if (start >= 0) return { ...info, patches: patches.slice(start) };
+      return { ...info, body: data.body, envelope: self.envelope, patches };
+    }
+    if (action === "patch") {
+      if (rev !== data.rev) return stale;
+      if (
+        !packet(body) ||
+        patches.length >= 32 ||
+        patches.reduce((sum, p) => sum + p.body.length, body.length) > 1048576
+      )
+        return bad;
+      return commit({ ...data, patches: [...patches, { base: rev, body }] });
+    }
+    // Older clients cannot safely merge an incomplete checkpoint.
+    if (action === "read" && patches.length) return stale;
+    if (action === "wait") return { waiting: false };
+    if (action === "read")
       return { rev: data.rev, body: data.body, envelope: self.envelope };
     if (action === "write") {
       if (rev !== data.rev) return stale;
       if (!packet(body)) return bad;
-      return commit({ ...data, body });
+      return commit({ ...data, body, patches: [] });
     }
     if (action === "list")
       return {
@@ -111,7 +137,7 @@ export function relay(dir, now = Date.now) {
         ...m,
         envelope: envelopes[m.id],
       }));
-      const result = commit({ ...data, members, body });
+      const result = commit({ ...data, members, body, patches: [] });
       pending.delete(group);
       return result;
     }
