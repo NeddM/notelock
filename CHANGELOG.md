@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0
+
+- Migrate the current collection to IndexedDB while retaining the legacy snapshot.
+- Export plaintext Markdown ZIPs and restore them into a clean profile.
+- Recover local deletions, restore previous revisions and compare conflicting edits.
+- Document backup destinations and the [recovery drill](docs/backups.md).
+
 ## v0.3.0
 
 - Separate persistence and transport from the editor. Keep failed saves visible even if earlier requests finish.
