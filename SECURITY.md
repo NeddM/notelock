@@ -14,3 +14,5 @@ Only the latest alpha receives fixes. This prototype has not been independently 
 - The server can observe timing and sizes. It also delivers the JavaScript, so a compromised server can compromise the client. The loopback service has no user accounts, rate limiting or per-user quotas. New chains require device credentials and owner approval. Do not expose the service to the Internet.
 
 See the [threat model and upgrade design](docs/threat-model.md) for proposed changes and recovery limits.
+
+Private mode adds HTTPS and a shared gateway password. Use only a trusted private network. The gateway protects network access, while offline data and cached browser login sessions require separate protection. See [deployment and recovery](docs/self-hosting.md).

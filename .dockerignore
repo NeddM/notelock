@@ -1,0 +1,11 @@
+*
+!Containerfile
+!package*.json
+!tsconfig.json
+!src/
+!public/
+!server.js
+!relay.js
+!src/**
+!public/**
+public/model.js

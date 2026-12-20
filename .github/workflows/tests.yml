@@ -17,3 +17,12 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: BROWSER_PATH="$(command -v google-chrome)" npm test
+  private:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo bash deploy/test.sh ${{ matrix.engine }}
