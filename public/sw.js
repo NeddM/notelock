@@ -1,4 +1,4 @@
-const cacheName = "tiznal-v17";
+const cacheName = "tiznal-v19";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -8,6 +8,10 @@ self.oninstall = (e) =>
           "/",
           "/tiznal.svg",
           "/app.js",
+          "/qr.js",
+          "/scan.js",
+          "/pairing.js",
+          "/device.js",
           "/vault.js",
           "/links.js",
           "/library.js",
@@ -26,7 +30,7 @@ self.oninstall = (e) =>
       ),
   );
 self.onfetch = (e) => {
-  if (!e.request.url.includes("/sync/"))
+  if (e.request.method === "GET" && !e.request.url.includes("/sync/"))
     e.respondWith(
       caches
         .open(cacheName)

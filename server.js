@@ -1,9 +1,15 @@
+import { relay } from "./relay.js";
 import http from "node:http";
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 const dir = process.env.DATA_DIR || "data";
 fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+const devices = relay(dir);
 const files = {
+  "/qr.js": "node_modules/qrcode-generator/dist/qrcode.mjs",
+  "/scan.js": "node_modules/jsqr/dist/jsQR.js",
+  "/pairing.js": "public/pairing.js",
+  "/device.js": "public/device.js",
   "/vault.js": "public/vault.js",
   "/links.js": "public/links.js",
   "/library.js": "public/library.js",
@@ -36,6 +42,20 @@ http
     );
     try {
       const path = req.url;
+      if (
+        path === "/devices" &&
+        req.method === "POST" &&
+        req.headers["x-ink"] === "1"
+      ) {
+        let message = "";
+        for await (const chunk of req) {
+          message += chunk;
+          if (message.length > 6500000) return end(413);
+        }
+        const result = devices(JSON.parse(message));
+        res.setHeader("Content-Type", "application/json");
+        return end(result.status || 200, JSON.stringify(result));
+      }
       if (Object.hasOwn(files, path) && req.method === "GET") {
         res.setHeader(
           "Content-Type",
