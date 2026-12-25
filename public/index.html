@@ -16,13 +16,14 @@
         ></button>
       </header>
       <button class="primary" id="add" data-icon="plus">New note</button>
+      <button id="openCommands" aria-haspopup="dialog">Commands <kbd>⌘ / Ctrl K</kbd></button>
       <label class="search" data-icon="search"
         ><input
           id="search"
           type="search"
           placeholder="Search notes"
           aria-label="Search notes" aria-describedby="searchError searchTips"
-        /><kbd>⌘ K</kbd></label
+        /></label
       >
       <div class="queryBar">
         <details><summary>Search tips</summary>
@@ -192,6 +193,14 @@
       <div id="devices"></div>
       <button id="rotate" hidden>Rotate key</button><button id="leave" hidden>Disconnect this profile</button>
       <p id="error" role="alert"></p>
+    </dialog>
+    <dialog id="commands" aria-labelledby="commandsTitle">
+      <button id="closeCommands" aria-label="Close commands" data-icon="close"></button>
+      <h2 id="commandsTitle">Commands</h2>
+      <input id="commandQuery" autofocus type="text" role="combobox" aria-expanded="true" aria-controls="commandList" aria-autocomplete="list" aria-label="Find a command" placeholder="Find a command…" autocomplete="off" />
+      <div id="commandList" class="choices" role="listbox" aria-label="Commands"></div>
+      <p id="noCommands" role="status" hidden>No matching commands</p>
+      <div class="commandHint">↑ ↓ Navigate · Enter Run · Esc Close</div>
     </dialog>
     <dialog id="importDialog" aria-labelledby="importHeading">
       <h2 id="importHeading">Import Markdown</h2>

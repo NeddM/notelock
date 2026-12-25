@@ -1,3 +1,4 @@
+import { setupCommands } from "./commands.js";
 import { showLinks } from "/links.js";
 import { setupArchive } from "/archive.js";
 import { readMarkdown, planImport, importBatch } from "/import.js";
@@ -93,6 +94,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   let alpha = false;
   const narrow = () => matchMedia("(max-width:600px)").matches;
   const focus = (on) => document.body.classList.toggle("focus", on);
+  setupCommands(() => focus(false));
   $("#panel").onclick = () => focus(!document.body.classList.contains("focus"));
   $("#theme").onclick = () => {
     localStorage.theme = document.documentElement.classList.toggle("dark")
@@ -107,11 +109,6 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   document.addEventListener("keydown", (e) => {
     if ($("dialog[open]") || !(e.metaKey || e.ctrlKey)) return;
     const k = e.key.toLowerCase();
-    if (k === "k") {
-      e.preventDefault();
-      focus(false);
-      $("#search").focus();
-    }
     if (e.target === body && ["b", "i"].includes(k)) {
       e.preventDefault();
       $("#tools button:nth-child(" + (k === "b" ? 1 : 2) + ")").click();

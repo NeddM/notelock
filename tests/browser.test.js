@@ -666,3 +666,37 @@ test("camera pairing handles denial, cancellation, local decoding and cancelled 
   await b.waitForSelector('#error:has-text("unavailable")');
   assert(await b.isEnabled("#code"));
 });
+
+test("command palette filters offline, restores focus and respects modal shortcuts", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(7500);
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.context().setOffline(true);
+  const editor = p.locator("#paper textarea");
+  await editor.fill("Untouched");
+  await editor.press("Control+k");
+  await p.waitForSelector("#commandQuery");
+  await p.keyboard.type("missing action");
+  await p.waitForSelector("#noCommands");
+  await p.keyboard.press("Escape");
+  assert(await editor.evaluate((el) => el === el.ownerDocument.activeElement));
+  await editor.press("Meta+k");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("nav button:nth-child(2)");
+  await p.click("#openCommands");
+  await p.fill("#commandQuery", "sync");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#create");
+  await p.keyboard.press("Control+k");
+  assert(!(await p.isVisible("#commands")));
+  await p.keyboard.press("Escape");
+  await editor.press("Control+Shift+f");
+  assert(
+    await p
+      .locator("#search")
+      .evaluate((el) => el === el.ownerDocument.activeElement),
+  );
+});

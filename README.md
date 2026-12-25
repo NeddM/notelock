@@ -55,11 +55,12 @@ Subfolders become part of the title, as in *Work / Guide*. Identical title and t
 
 Choose **Live preview** in the footer to render Markdown while you type. Source and preview sit side by side on wide screens and stack on small screens. Toggle it off for plain text or use **Preview** to read the rendered note alone. The live setting stays in this browser. Tables, fenced code and wiki links work offline. Raw HTML is sanitized in the preview.
 
-Search with Ctrl or Cmd + K. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Preview** to render Markdown. The download button exports the current note as a .md file.
+Open **Commands** with Ctrl or Cmd + K. Type part of an action name, move with the arrow keys and press Enter to run it. Escape returns to the previous field. Search notes directly with Ctrl or Cmd + Shift + F. Use Ctrl or Cmd + B or I for bold or italic. Hide the sidebar to focus, switch themes with the moon button and choose **Preview** to render Markdown. The download button exports the current note as a .md file.
 
 | Action | Shortcut | Focus requirement |
 | --- | --- | --- |
-| Search notes | `Ctrl+K` / `Cmd+K` | Anywhere (when no dialog is open) |
+| Command palette | `Ctrl+K` / `Cmd+K` | Outside dialogs |
+| Search notes | `Ctrl+Shift+F` / `Cmd+Shift+F` | Anywhere (when no dialog is open) |
 | Bold | `Ctrl+B` / `Cmd+B` | Note editor |
 | Italic | `Ctrl+I` / `Cmd+I` | Note editor |
 | Move from title to editor | `Enter` | Note title (outside preview) |
@@ -120,7 +121,7 @@ The local vault covers the collection, trash, history and sync credential. It do
 
 ### Advanced local search
 
-Press Ctrl/Cmd + K or open **Search tips** in the sidebar. Search runs locally, including offline. All terms must match, in any order, ignoring case. Sidebar filters remain active. **Clear filters** resets the query, folder, tag and favorites filter together.
+Press Ctrl/Cmd + Shift + F or open **Search tips** in the sidebar. Search runs locally, including offline. All terms must match, in any order, ignoring case. Sidebar filters remain active. **Clear filters** resets the query, folder, tag and favorites filter together.
 
 | Query | Matches |
 | --- | --- |
