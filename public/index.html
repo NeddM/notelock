@@ -163,6 +163,14 @@
     <dialog>
       <button id="close" title="Close" data-icon="close"></button>
       <h2>Sync</h2>
+      <div id="syncDetails" hidden>
+        <div aria-live="polite">
+          <strong id="syncMessage"></strong>
+          <div id="lastSync"></div>
+          <div id="syncHint"></div>
+        </div>
+        <button id="retrySync">Retry now</button>
+      </div>
       <p id="info"></p>
       <button class="primary" id="create">Create chain</button>
       <button id="invite" hidden>Invite device</button>

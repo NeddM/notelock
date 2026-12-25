@@ -33,7 +33,7 @@ async function scan(file) {
     throw Error("No Tiznal invitation found.");
   return decoded.data;
 }
-export function setupPairing({ state, storage, dialog, sync, status }) {
+export function setupPairing({ state, storage, dialog, sync, resetSync }) {
   let busy = false,
     guest,
     profile,
@@ -64,6 +64,7 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
         : "Create a chain or enter a two-minute invitation. Joining shares all your local notes.";
     code.readOnly = !!account;
     for (const id of ["create", "join", "scan", "code"]) visible(id, !account);
+    visible("syncDetails", !!account);
     visible("leave", !!account);
     visible("invite", false);
     visible("rotate", false);
@@ -102,6 +103,7 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     if (state.pending || state.failed) throw Error("Finish saving first.");
     const owner = await create(state.db);
     await storage.setChain(JSON.stringify(owner));
+    resetSync();
     show();
     await sync();
     await refresh();
@@ -145,6 +147,21 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     $("info").textContent =
       "Keep this dialog open while the owner approves this device.";
   });
+  $("retrySync").onclick = async () => {
+    if (state.failed || state.pending || state.busy) {
+      $("error").textContent = state.failed
+        ? "Save or export your edits before retrying."
+        : "A save or sync is already running.";
+      return;
+    }
+    $("retrySync").disabled = true;
+    $("error").textContent = "";
+    try {
+      await sync();
+    } finally {
+      $("retrySync").disabled = false;
+    }
+  };
   bind("leave", async () => {
     if (state.busy || state.failed || state.pending)
       throw Error("Wait for syncing and saving to finish.");
@@ -155,7 +172,7 @@ export function setupPairing({ state, storage, dialog, sync, status }) {
     )
       return;
     await storage.setChain(null);
-    status.textContent = "Only in this browser";
+    resetSync();
     show();
   });
   async function changeKey(member) {

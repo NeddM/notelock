@@ -120,16 +120,44 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
   title.onkeydown = (e) => {
     if (e.key === "Enter" && !preview) body.focus();
   };
-  let wake;
+  let wake,
+    confirmed,
+    unconfirmed = false;
+  function report(text, hint = "") {
+    status.textContent = text;
+    $("#syncMessage").textContent = text;
+    $("#lastSync").textContent = confirmed
+      ? "Last confirmed sync · " + confirmed.toLocaleString("en-US")
+      : "No confirmed sync this session";
+    $("#syncHint").textContent = [
+      unconfirmed ? "Local changes awaiting confirmation." : "",
+      hint,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  function resetSync() {
+    confirmed = undefined;
+    unconfirmed = false;
+    report(storage.chain ? "Connecting…" : "Only in this browser");
+  }
   const state = createController({
     initial: storage.initial,
     storage,
     connect: (code, joining) =>
       code.startsWith("{") ? managed(JSON.parse(code)) : connect(code, joining),
-    onSaved: () => wake?.(450),
-    report(text) {
-      status.textContent = text;
+    onSaved: () => {
+      if (storage.chain) {
+        unconfirmed = true;
+        report(status.textContent);
+      }
+      wake?.(450);
     },
+    onConfirmed: () => {
+      confirmed = new Date();
+      unconfirmed = false;
+    },
+    report,
     changed(previous) {
       const old = previous.notes.find((x) => x.id === active);
       if (!current())
@@ -686,8 +714,8 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  const pairing = setupPairing({ state, storage, dialog, sync, status });
-  status.textContent = storage.chain ? "Connecting…" : "Only in this browser";
+  const pairing = setupPairing({ state, storage, dialog, sync, resetSync });
+  resetSync();
   render();
   wake = scheduleSync({
     chain: () => storage.chain,
