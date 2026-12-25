@@ -720,3 +720,18 @@ dialog {
 .choices [aria-selected=true] { background: var(--active); color: var(--accent); }
 .choices span, .commandHint { font-size: 12px; color: var(--dim); }
 .commandHint { margin-top: 12px; }
+
+#workspace { position: relative; }
+#linkSuggestions {
+  position: absolute;
+  z-index: 2;
+  bottom: 4px;
+  left: 0;
+  width: min(100%, 430px);
+  max-height: min(45%, 280px);
+  padding: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #1917141a;
+}
