@@ -117,3 +117,16 @@ Type `[[Title]]` or `[[Title|label]]`. Open **Links** below the editor or click 
 First test a private backup in a separate profile. Select **Encrypt** in the footer and enter a long, unique passphrase twice. The app reloads locked. Use **Lock** when you leave your device. Each browser needs its own setup. There is no password reset. An independent ZIP can restore active notes, but not device credentials or history.
 
 The local vault covers the collection, trash, history and sync credential. It does not erase older disk blocks, downloaded files, the clipboard or other browser profiles. ZIPs remain plaintext. Read the [threat model](docs/threat-model.md) before use.
+
+### Advanced local search
+
+Press Ctrl/Cmd + K or open **Search tips** in the sidebar. Search runs locally, including offline. All terms must match, in any order, ignoring case. Sidebar filters remain active. **Clear filters** resets the query, folder, tag and favorites filter together.
+
+| Query | Matches |
+| --- | --- |
+| `weekly budget` | Both words anywhere in the title or body |
+| `"weekly plan" -draft` | A contiguous phrase without the excluded term |
+| `title:meeting tag:work -tag:done` | Title containing meeting, exact work tag, no done tag |
+| `folder:"Team A" tag:"New York"` | Team A and its subfolders with the specified tag |
+
+Use straight double quotes. Search for a literal operator with `"tag:work"`, a leading minus with `\-draft`, a quote with `\"` and a backslash with `\\`. Unknown prefixes are ordinary text. An unfinished quote, empty phrase or missing filter value such as `tag:` shows a hint until corrected. Run `node --test tests/search.test.js` for the 10,000-note filter benchmark, excluding rendering.

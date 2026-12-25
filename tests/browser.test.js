@@ -539,3 +539,29 @@ test("profile encryption preserves managed chain ownership across reload", async
   await p.click("#sync");
   await p.waitForSelector("#invite");
 });
+
+test("advanced search works offline and clearing restores all notes", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(9000);
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.fill("#title", "Weekly plan");
+  await p.fill("#paper textarea", "ready");
+  await p.click("#favorite");
+  await p.click("#add");
+  await p.fill("#title", "Weekly draft");
+  await p.waitForSelector('output:has-text("Saved locally")');
+  await p.context().setOffline(true);
+  await p.click("#favorites");
+  await p.fill("#search", 'title:"weekly plan" -draft');
+  assert.equal(await p.locator("nav button").count(), 1);
+  assert.match(await p.innerText("#count"), /1 \/ 2/);
+  await p.fill("#search", "tag:");
+  await p.waitForSelector("#searchError");
+  await p.click("#resetSearch");
+  assert.equal(await p.locator("nav button").count(), 2);
+  assert.equal(await p.inputValue("#title"), "Weekly draft");
+  await p.fill("#search", "weekly -draft");
+  assert.equal(await p.locator("nav button").count(), 1);
+});
