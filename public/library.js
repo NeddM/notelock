@@ -111,3 +111,67 @@ export function matches(note, folder, tag) {
     (!tag || note.tags?.includes(tag))
   );
 }
+
+// Compile once per search. Quoted and escaped text is always literal.
+export function compileSearch(input) {
+  const tests = [];
+  let i = 0;
+  while (i < input.length) {
+    if (/\s/.test(input[i])) {
+      i++;
+      continue;
+    }
+    const negative =
+      input[i] === "-" && i + 1 < input.length && !/\s/.test(input[i + 1]);
+    if (negative) i++;
+    let field = "";
+    for (const prefix of ["tag:", "folder:", "title:"]) {
+      if (input.slice(i, i + prefix.length).toLowerCase() === prefix) {
+        field = prefix;
+        i += prefix.length;
+        break;
+      }
+    }
+    let quoted = false,
+      value = "";
+    while (i < input.length && (quoted || !/\s/.test(input[i]))) {
+      const char = input[i++];
+      if (char === '"') quoted = !quoted;
+      else if (char === "\\" && i < input.length && /["\\\s-]/.test(input[i]))
+        value += input[i++];
+      else value += char;
+    }
+    if (quoted)
+      return { error: "Close the double quote to finish the phrase." };
+    if (!value)
+      return {
+        error: field
+          ? "Enter a value after " + field
+          : "Enter text between the quotes.",
+      };
+    tests.push({ negative, field, value: value.toLowerCase() });
+  }
+  return {
+    test(note) {
+      let title, text, path;
+      for (const { negative, field, value } of tests) {
+        let found;
+        if (field === "tag:")
+          found = !!note.tags?.some((tag) => tag.toLowerCase() === value);
+        else if (field === "folder:") {
+          path ??= pathOf(note).toLowerCase();
+          found = path === value || path.startsWith(value + "/");
+        } else {
+          title ??= note.title.toLowerCase();
+          found = title.includes(value);
+          if (!found && !field) {
+            text ??= note.text.toLowerCase();
+            found = text.includes(value);
+          }
+        }
+        if (found === negative) return false;
+      }
+      return true;
+    },
+  };
+}

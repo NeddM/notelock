@@ -21,9 +21,18 @@
           id="search"
           type="search"
           placeholder="Search notes"
-          aria-label="Search notes"
+          aria-label="Search notes" aria-describedby="searchError searchTips"
         /><kbd>⌘ K</kbd></label
       >
+      <div class="queryBar">
+        <details><summary>Search tips</summary>
+          <div id="searchTips">Combine words, quoted phrases and filters. Use - to exclude a term.
+            <code>"weekly plan" -draft</code><code>tag:work folder:"My projects"</code><code>title:meeting -tag:done</code>
+          </div>
+        </details>
+        <button id="resetSearch" hidden>Clear filters</button>
+      </div>
+      <div id="searchError" role="alert" hidden></div>
       <div class="filters">
         <button
           id="favorites"
@@ -35,7 +44,7 @@
         ><select id="tagFilter" aria-label="Filter by tag"></select>
       </div>
       <div class="line">
-        <small id="count"></small
+        <small aria-live="polite" id="count"></small
         ><button id="openImport" title="Import Markdown">Import</button
         ><button id="sort" title="Sort by title" data-icon="sort"></button>
       </div>

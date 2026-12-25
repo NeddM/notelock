@@ -1,7 +1,14 @@
 import { showLinks } from "/links.js";
 import { setupArchive } from "/archive.js";
 import { readMarkdown, planImport, importBatch } from "/import.js";
-import { catalog, matches, metadata, organize, pathOf } from "/library.js";
+import {
+  compileSearch,
+  catalog,
+  matches,
+  metadata,
+  organize,
+  pathOf,
+} from "/library.js";
 import { icons } from "/icons.js";
 import { createController } from "/controller.js";
 import { openStorage } from "/storage.js";
@@ -329,7 +336,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       (chars === 1 ? " character" : " characters");
     const nav = $("nav");
     nav.replaceChildren();
-    $("#count").textContent = "NOTES　" + state.db.notes.length;
+
     $("#name").textContent = title.value || "Untitled";
     $("#date").textContent = new Date(
       note?.time || Date.now(),
@@ -349,20 +356,33 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       button.disabled = !note;
       button.setAttribute("aria-pressed", String(Boolean(note?.[flag])));
     }
-    const sorted = [...state.db.notes].sort(
+    const input = $("#search");
+    const query = compileSearch(input.value);
+    const filtered = Boolean(
+      input.value || favoritesOnly || folder.value || tag.value,
+    );
+    $("#resetSearch").hidden = !filtered;
+    input.setAttribute("aria-invalid", String(!!query.error));
+    $("#searchError").textContent = query.error || "";
+    $("#searchError").hidden = !query.error;
+    const sorted = query.error
+      ? []
+      : state.db.notes.filter(
+          (x) =>
+            (!favoritesOnly || x.favorite) &&
+            matches(x, folder.value, tag.value) &&
+            query.test(x),
+        );
+    $("#count").textContent =
+      "NOTES　" +
+      (filtered ? sorted.length + " / " : "") +
+      state.db.notes.length;
+    sorted.sort(
       (a, b) =>
         Number(!!b.pinned) - Number(!!a.pinned) ||
         (alpha ? a.title.localeCompare(b.title, "en") : b.time - a.time),
     );
     for (const x of sorted) {
-      if (
-        (favoritesOnly && !x.favorite) ||
-        !matches(x, folder.value, tag.value) ||
-        !(x.title + " " + x.text)
-          .toLowerCase()
-          .includes($("#search").value.toLowerCase())
-      )
-        continue;
       const btn = document.createElement("button"),
         label = document.createElement("strong"),
         snippet = document.createElement("span");
@@ -388,7 +408,7 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       };
       nav.append(btn);
     }
-    if (!nav.childElementCount) {
+    if (!nav.childElementCount && !query.error) {
       const p = document.createElement("p");
       p.textContent = state.db.notes.length
         ? "No matches found."
@@ -624,6 +644,12 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
       edit(false, true);
   };
   title.oninput = body.oninput = () => edit();
+  $("#resetSearch").onclick = () => {
+    clearFilters();
+    $("#search").value = "";
+    render(false);
+    $("#search").focus();
+  };
   $("#search").oninput = () => render(false);
   $("#mode").onclick = () => {
     preview = !preview;
