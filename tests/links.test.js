@@ -28,3 +28,19 @@ test("ignore code and group repeated links", () => {
     ["real"],
   );
 });
+
+test("wiki suggestions qualify duplicate Unicode titles and preserve ambiguous matches", async () => {
+  const { suggestLinks } = await import("../public/links.js");
+  const first = { title: "Café", folder: [{ name: "Paris" }], text: "" };
+  const second = { title: "Café", folder: [{ name: "東京" }], text: "" };
+  const source = { title: "Notes", text: "[[/東京/Café]]" };
+  const notes = [source, first, second];
+  const rows = suggestLinks(notes, "CAFE\u0301");
+  assert.equal(rows.length, 2);
+  assert(rows.some((x) => x.target === "/東京/Café"));
+  assert.deepEqual(connections(notes, source).outgoing[0].notes, [second]);
+  assert.deepEqual(connections(notes, second).incoming, [source]);
+  assert.deepEqual(connections(notes, first).incoming, []);
+  assert.equal(suggestLinks([first], "caf")[0].target, "Café");
+  assert.equal(suggestLinks([{ title: "x|y" }], "").length, 0);
+});

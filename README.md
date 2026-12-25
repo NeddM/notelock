@@ -139,3 +139,9 @@ Open **Sync** in a paired profile to see the last confirmed sync in this session
 ### Scan an invitation
 
 In an unpaired profile, open **Sync → Scan with camera** and allow camera access. Point the camera at the owner's QR code. Tiznal reads frames locally and stops the camera when it finds an invitation. Select **Join and merge notes** and compare fingerprints before approval. Scanning alone does not join a chain. **Stop camera**, closing the dialog or hiding the tab stops capture. If the camera is unavailable, paste the invitation or use **Read QR image**. Ask for a new invitation if the previous one expired.
+
+### Complete wiki links
+
+Type `[[` in the Markdown editor to see up to eight local titles. Keep typing to filter. Use ↑ and ↓ then Enter, or click a suggestion. Escape dismisses the list without changing the text. Suggestions work offline and show the folder next to the title.
+
+Unique titles use `[[Title]]`. Duplicate titles use a path such as `[[/Projects/Title]]` when possible. Exact note titles take precedence over paths. If a target is still ambiguous, choose from the Links panel. Moving or renaming a target can break a path link. Existing links are not rewritten.

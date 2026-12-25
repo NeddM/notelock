@@ -1,3 +1,4 @@
+import { setupCompletion } from "./complete.js";
 import { setupCommands } from "./commands.js";
 import { showLinks } from "/links.js";
 import { setupArchive } from "/archive.js";
@@ -298,7 +299,9 @@ navigator.locks.request("inkchain", { ifAvailable: true }, async (lock) => {
     else render(false);
     body.focus();
   };
+  const closeSuggestions = setupCompletion(body, () => state.db.notes);
   function render(reset = true) {
+    if (reset) closeSuggestions();
     $("#live").setAttribute("aria-pressed", String(live && !preview));
     $("#paper").classList.toggle("split", live && !preview);
     $("article").hidden = !(live || preview);

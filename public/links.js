@@ -2,8 +2,7 @@ import { pathOf } from "./library.js";
 
 const key = (value) => value.trim().normalize("NFC").toLowerCase();
 const pattern = /\[\[([^[\]|\n]+?)(?:\|([^[\]\n]+))?\]\]/g;
-export function references(text) {
-  const titles = new Map();
+function* proseLines(text) {
   let fence;
   for (const line of text.split("\n")) {
     const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
@@ -21,6 +20,20 @@ export function references(text) {
       fence = marker[1];
       continue;
     }
+    yield line;
+  }
+  return fence;
+}
+export function inCode(before) {
+  const lines = proseLines(before);
+  let next = lines.next();
+  while (!next.done) next = lines.next();
+  const line = before.slice(before.lastIndexOf("\n") + 1);
+  return Boolean(next.value || (line.match(/`+/g)?.length || 0) % 2);
+}
+export function references(text) {
+  const titles = new Map();
+  for (const line of proseLines(text)) {
     for (const match of line.replace(/(`+).*?\1/g, " ").matchAll(pattern)) {
       const title = match[1].trim();
       if (title) titles.set(key(title), title);
@@ -39,24 +52,72 @@ function linksFor(note) {
   return links;
 }
 
-export function connections(notes, current) {
-  const targets = new Map();
-  for (const note of notes) {
-    const k = key(note.title);
-    if (!targets.has(k)) targets.set(k, []);
-    targets.get(k).push(note);
+function linkIndex(notes) {
+  const titles = new Map(),
+    paths = new Map();
+  function add(index, name, note) {
+    const k = key(name);
+    if (!index.has(k)) index.set(k, []);
+    index.get(k).push(note);
   }
-  const lookup = (title) => targets.get(key(title)) ?? [];
+  for (const note of notes) {
+    add(titles, note.title, note);
+    add(paths, qualified(note), note);
+  }
+  return (title) => titles.get(key(title)) ?? paths.get(key(title)) ?? [];
+}
+function qualified(note) {
+  return "/" + [pathOf(note), note.title.trim()].filter(Boolean).join("/");
+}
+export function suggestLinks(notes, query) {
+  const lookup = linkIndex(notes),
+    needle = key(query);
+  const rows = [];
+  for (const note of notes) {
+    const label = note.title.trim();
+    if (!label || /[[\]|\n]/.test(label) || !key(label).includes(needle))
+      continue;
+    const duplicates = lookup(label).length > 1;
+    const full = qualified(note);
+    const target =
+      duplicates && !/[[\]|\n]/.test(full) && lookup(full).includes(note)
+        ? full
+        : label;
+    const ambiguous = lookup(target).length > 1;
+    rows.push({
+      label,
+      target,
+      detail: [pathOf(note) || "Root", ambiguous ? "Multiple matches" : ""]
+        .filter(Boolean)
+        .join(" · "),
+    });
+  }
+  return rows
+    .sort(
+      (a, b) =>
+        Number(key(b.label).startsWith(needle)) -
+          Number(key(a.label).startsWith(needle)) ||
+        a.label.localeCompare(b.label) ||
+        a.detail.localeCompare(b.detail),
+    )
+    .slice(0, 8);
+}
+
+export function connections(notes, current) {
+  const lookup = linkIndex(notes);
   const outgoing = (current ? linksFor(current) : []).map((title) => ({
     title,
     notes: lookup(title),
   }));
   const incoming =
-    current && key(current.title) && lookup(current.title).length === 1
+    current && key(current.title)
       ? notes.filter(
           (note) =>
             note !== current &&
-            linksFor(note).some((title) => key(title) === key(current.title)),
+            linksFor(note).some((title) => {
+              const resolved = lookup(title);
+              return resolved.length === 1 && resolved[0] === current;
+            }),
         )
       : [];
   return { outgoing, incoming, lookup };

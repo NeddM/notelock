@@ -700,3 +700,36 @@ test("command palette filters offline, restores focus and respects modal shortcu
       .evaluate((el) => el === el.ownerDocument.activeElement),
   );
 });
+
+test("offline wiki completion supports Escape, keyboard selection and native undo", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(7500);
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.fill("#title", "東京 A");
+  await p.click("#add");
+  await p.fill("#title", "東京 B");
+  await p.click("#add");
+  await p.fill("#title", "Index");
+  await p.context().setOffline(true);
+  const editor = p.locator("#paper textarea");
+  await editor.fill("~~~md\n[[東京");
+  assert(!(await p.isVisible("#linkSuggestions")));
+  await editor.fill("Read [[東京");
+  await p.waitForSelector("#linkSuggestions");
+  await editor.press("Escape");
+  assert(!(await p.isVisible("#linkSuggestions")));
+  assert.equal(await editor.inputValue(), "Read [[東京");
+  await editor.fill("Read [[東京 ");
+  await editor.press("ArrowDown");
+  await editor.press("Enter");
+  assert.equal(await editor.inputValue(), "Read [[東京 B]]");
+  await editor.press(process.platform === "darwin" ? "Meta+z" : "Control+z");
+  assert.equal(await editor.inputValue(), "Read [[東京 ");
+  await editor.fill("Read [[東京 A");
+  await p.locator("#linkSuggestions [role=option]").first().click();
+  assert.equal(await editor.inputValue(), "Read [[東京 A]]");
+  await p.reload();
+  await p.waitForSelector('nav:has-text("東京 A")');
+});

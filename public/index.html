@@ -145,8 +145,9 @@
         <div id="workspace">
           <textarea
             placeholder="Start writing in Markdown…"
-            aria-label="Content"
+            aria-label="Content" aria-autocomplete="list" aria-controls="linkSuggestions"
           ></textarea>
+          <div class="choices" id="linkSuggestions" hidden role="listbox" aria-label="Note links"></div>
           <article aria-label="Rendered Markdown" tabindex="0" hidden></article>
         </div>
       </div>
