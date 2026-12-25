@@ -42,6 +42,7 @@ const files = {
   "/tiznal.svg": "public/tiznal.svg",
   "/": "public/index.html",
   "/style.css": "public/style.css",
+  "/commands.js": "public/commands.js",
   "/app.js": "public/app.js",
   "/fflate.js": "node_modules/fflate/esm/browser.js",
   "/controller.js": "public/controller.js",

@@ -710,3 +710,13 @@ dialog {
   border-radius: 12px;
   object-fit: contain;
 }
+
+#openCommands { justify-content: space-between; margin: 8px 0 -8px; color: var(--dim); }
+#closeCommands { float: right; }
+#commandQuery { width: 100%; padding: 12px; margin: 12px 0; border-radius: 9px; background: var(--soft); color: var(--fg); }
+.choices { overflow: auto; max-height: 40dvh; }
+.choices [role=option] { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 8px; overflow-wrap: anywhere; }
+.choices [role=option]:hover { background: var(--soft); }
+.choices [aria-selected=true] { background: var(--active); color: var(--accent); }
+.choices span, .commandHint { font-size: 12px; color: var(--dim); }
+.commandHint { margin-top: 12px; }
