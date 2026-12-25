@@ -134,3 +134,7 @@ Use straight double quotes. Search for a literal operator with `"tag:work"`, a l
 ### Check sync progress
 
 Open **Sync** in a paired profile to see the last confirmed sync in this session. A local save can still be waiting for the server. **Retry now** runs the normal merge immediately, preserving pending edits. If access is denied, check membership with the chain owner before reconnecting. The confirmation time resets on reload or disconnect and is never written to browser storage. Confirmation means the server accepted or already had the current state. Other devices may still be offline.
+
+### Scan an invitation
+
+In an unpaired profile, open **Sync → Scan with camera** and allow camera access. Point the camera at the owner's QR code. Tiznal reads frames locally and stops the camera when it finds an invitation. Select **Join and merge notes** and compare fingerprints before approval. Scanning alone does not join a chain. **Stop camera**, closing the dialog or hiding the tab stops capture. If the camera is unavailable, paste the invitation or use **Read QR image**. Ask for a new invitation if the previous one expired.

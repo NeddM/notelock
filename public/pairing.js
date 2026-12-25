@@ -18,20 +18,26 @@ function draw(text) {
     for (let j = 0; j < size; j++)
       if (qr.isDark(i, j)) ctx.fillRect((j + 4) * 5, (i + 4) * 5, 5, 5);
 }
-async function scan(file) {
-  const image = await createImageBitmap(file);
+function decodeFrame(image, width, height) {
   const canvas = document.createElement("canvas");
-  const scale = Math.min(1, 1400 / Math.max(image.width, image.height));
-  canvas.width = image.width * scale;
-  canvas.height = image.height * scale;
+  const scale = Math.min(1, 1280 / Math.max(width, height));
+  canvas.width = width * scale;
+  canvas.height = height * scale;
   const ctx = canvas.getContext("2d");
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const decoded = window.jsQR(pixels.data, pixels.width, pixels.height);
-  if (!decoded?.data.startsWith("tz1."))
-    throw Error("No Tiznal invitation found.");
-  return decoded.data;
+  return window.jsQR(pixels.data, pixels.width, pixels.height);
+}
+async function scan(file) {
+  const image = await createImageBitmap(file);
+  try {
+    const decoded = decodeFrame(image, image.width, image.height);
+    if (!decoded?.data.startsWith("tz1."))
+      throw Error("No Tiznal invitation found.");
+    return decoded.data;
+  } finally {
+    image.close();
+  }
 }
 export function setupPairing({ state, storage, dialog, sync, resetSync }) {
   let busy = false,
@@ -49,7 +55,81 @@ export function setupPairing({ state, storage, dialog, sync, resetSync }) {
     for (const id of ["approve", "cancelInvite", "qr", "copy"])
       visible(id, false);
   }
+  const camera = $("camera"),
+    video = $("cameraPreview");
+  let session = 0,
+    scanning = false,
+    timer;
+  function stopCamera() {
+    session++;
+    scanning = false;
+    clearTimeout(timer);
+    video.srcObject?.getTracks().forEach((track) => track.stop());
+    video.srcObject = null;
+    video.hidden = true;
+    camera.textContent = "Scan with camera";
+    for (const id of ["create", "join", "scan", "code"]) $(id).disabled = false;
+  }
+  camera.onclick = async () => {
+    if (scanning) return stopCamera();
+    if (busy) return;
+    const id = ++session;
+    scanning = true;
+    camera.textContent = "Stop camera";
+    $("error").textContent = "";
+    for (const name of ["create", "join", "scan", "code"])
+      $(name).disabled = true;
+    const fail = () => {
+      if (id !== session) return;
+      stopCamera();
+      $("error").textContent =
+        "Camera unavailable. Check permissions, paste the invitation or use Read QR image.";
+    };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      if (id !== session || !dialog.open) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      video.srcObject = stream;
+      stream.getVideoTracks().forEach((track) => (track.onended = fail));
+      video.hidden = false;
+      await video.play();
+      function tick() {
+        if (id !== session) return;
+        try {
+          if (video.readyState >= 2 && video.videoWidth) {
+            const result = decodeFrame(
+              video,
+              video.videoWidth,
+              video.videoHeight,
+            );
+            if (result?.data.startsWith("tz1.")) {
+              stopCamera();
+              code.value = result.data;
+              $("join").focus();
+              return;
+            }
+          }
+          timer = setTimeout(tick, 250);
+        } catch {
+          fail();
+        }
+      }
+      tick();
+    } catch {
+      fail();
+    }
+  };
+  window.addEventListener("pagehide", stopCamera);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && scanning) stopCamera();
+  });
   function show() {
+    stopCamera();
     resetTicket();
     listed = "";
     guest = null;
@@ -65,6 +145,7 @@ export function setupPairing({ state, storage, dialog, sync, resetSync }) {
     code.readOnly = !!account;
     for (const id of ["create", "join", "scan", "code"]) visible(id, !account);
     visible("syncDetails", !!account);
+    visible("camera", !account && !!navigator.mediaDevices?.getUserMedia);
     visible("leave", !!account);
     visible("invite", false);
     visible("rotate", false);
@@ -96,6 +177,7 @@ export function setupPairing({ state, storage, dialog, sync, resetSync }) {
     if (busy) e.preventDefault();
   };
   dialog.onclose = () => {
+    stopCamera();
     guest = null;
     resetTicket();
   };
@@ -143,7 +225,8 @@ export function setupPairing({ state, storage, dialog, sync, resetSync }) {
     guest = await claim(code.value.trim());
     $("verify").textContent =
       "Compare on the owner screen: " + (await fingerprint(guest.member));
-    for (const id of ["code", "create", "join", "scan"]) visible(id, false);
+    for (const id of ["code", "create", "join", "scan", "camera"])
+      visible(id, false);
     $("info").textContent =
       "Keep this dialog open while the owner approves this device.";
   });

@@ -603,3 +603,66 @@ test("sync details retain the last confirmation across a failed upload and reset
   );
   assert.equal(await p.inputValue("#paper textarea"), "Keep this draft");
 });
+
+test("camera pairing handles denial, cancellation, local decoding and cancelled invitations", async (t) => {
+  const { browser } = await launch(t);
+  const a = await browser.newPage(),
+    b = await browser.newPage();
+  for (const p of [a, b]) {
+    p.setDefaultTimeout(12000);
+    await p.goto(origin);
+    await p.waitForSelector("output");
+  }
+  await a.click("#sync");
+  await a.click("#create");
+  await a.click("#invite");
+  await a.waitForSelector("#qr");
+  const frame = await a.locator("#qr").evaluate((canvas) => canvas.toDataURL());
+  await b.evaluate((url) => {
+    const w = globalThis;
+    w.attempts = 0;
+    w.navigator.mediaDevices.getUserMedia = async () => {
+      const attempt = ++w.attempts;
+      if (attempt === 1) throw Error();
+      const canvas = w.document.createElement("canvas");
+      const image = await w.createImageBitmap(
+        new w.Blob(
+          [Uint8Array.from(w.atob(url.split(",")[1]), (c) => c.charCodeAt(0))],
+          { type: "image/png" },
+        ),
+      );
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext("2d").fillRect(0, 0, canvas.width, canvas.height);
+      const stream = canvas.captureStream(10);
+      w.track = stream.getVideoTracks()[0];
+      if (attempt >= 4) canvas.getContext("2d").drawImage(image, 0, 0);
+      return stream;
+    };
+  }, frame);
+  await b.click("#sync");
+  assert.equal(await b.evaluate(() => globalThis.attempts), 0);
+  await b.click("#camera");
+  await b.waitForSelector('#error:has-text("Camera unavailable")');
+  assert(await b.isEnabled("#scan"));
+  for (const button of ["#camera", "#close"]) {
+    await b.click("#camera");
+    await b.waitForSelector("#cameraPreview");
+    await b.click(button);
+    await b.waitForFunction(() => globalThis.track.readyState === "ended");
+  }
+  await b.click("#sync");
+  await b.click("#camera");
+  await b.waitForFunction(() =>
+    globalThis.document.querySelector("#code").value.startsWith("tz1."),
+  );
+  assert.equal(await b.evaluate(() => globalThis.track.readyState), "ended");
+  assert.equal(
+    (await b.inputValue("#code")) === (await a.inputValue("#code")),
+    true,
+  );
+  await a.click("#cancelInvite");
+  await b.click("#join");
+  await b.waitForSelector('#error:has-text("unavailable")');
+  assert(await b.isEnabled("#code"));
+});
