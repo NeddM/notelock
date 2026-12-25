@@ -691,3 +691,14 @@ dialog {
 .queryBar code { display: block; color: var(--fg); margin-top: 6px; overflow-wrap: anywhere; }
 #resetSearch { flex-shrink: 0; font-size: 12px; color: var(--accent); padding: 5px; }
 #searchError { font-size: 13px; color: var(--accent); margin-bottom: 10px; }
+
+#syncDetails {
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#lastSync { color: var(--dim); }
+#syncHint:not(:empty) { margin-top: 6px; }
+#retrySync { margin-top: 8px; background: var(--bg); color: var(--accent); }

@@ -130,3 +130,7 @@ Press Ctrl/Cmd + K or open **Search tips** in the sidebar. Search runs locally, 
 | `folder:"Team A" tag:"New York"` | Team A and its subfolders with the specified tag |
 
 Use straight double quotes. Search for a literal operator with `"tag:work"`, a leading minus with `\-draft`, a quote with `\"` and a backslash with `\\`. Unknown prefixes are ordinary text. An unfinished quote, empty phrase or missing filter value such as `tag:` shows a hint until corrected. Run `node --test tests/search.test.js` for the 10,000-note filter benchmark, excluding rendering.
+
+### Check sync progress
+
+Open **Sync** in a paired profile to see the last confirmed sync in this session. A local save can still be waiting for the server. **Retry now** runs the normal merge immediately, preserving pending edits. If access is denied, check membership with the chain owner before reconnecting. The confirmation time resets on reload or disconnect and is never written to browser storage. Confirmation means the server accepted or already had the current state. Other devices may still be offline.

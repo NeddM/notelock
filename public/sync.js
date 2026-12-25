@@ -23,7 +23,7 @@ export async function connect(candidate, joining) {
       body,
       signal: AbortSignal.timeout(6000),
     });
-    if (!r.ok) throw Error();
+    if (!r.ok) throw Object.assign(Error(), { status: r.status });
     return r;
   };
   const remote = await (await request()).json();

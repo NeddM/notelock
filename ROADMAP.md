@@ -4,7 +4,7 @@ The [web alpha](https://github.com/NeddM/tiznal/releases/tag/v0.7.1) supports of
 
 ## Start here
 
-The next scheduled milestone is **v0.8.0**. Physical-device testing of private sync remains open. The [interactive idea map](#planned-exploration--interactive-idea-map) is a separate proposal built on the wiki links introduced in 0.5.0.
+The active milestone is **v0.7.2**. Physical-device testing of private sync remains open. The [interactive idea map](#planned-exploration--interactive-idea-map) is part of this milestone built on the wiki links introduced in 0.5.0.
 
 - [First contributions](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, independently testable changes.
 - [Help wanted](https://github.com/NeddM/tiznal/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) highlights work that benefits from community input.
@@ -72,6 +72,15 @@ Prove authenticated incremental sync on a private deployment under intermittent 
 
 The [deployment guide](docs/podman-domain.md) covers canonical origins, Caddy, automatic TLS, configuration, authentication throttling and registration controls. [Alternative proxies](https://github.com/NeddM/tiznal/issues/95) and [public exposure review](https://github.com/NeddM/tiznal/issues/96) remain separate proposals.
 
+### [v0.7.2 · Everyday use](https://github.com/NeddM/tiznal/milestone/10)
+
+- [#61 Sync status and manual retry](https://github.com/NeddM/tiznal/issues/61)
+- [#62 Camera pairing](https://github.com/NeddM/tiznal/issues/62)
+- [#64 Add a keyboard command palette](https://github.com/NeddM/tiznal/issues/64)
+- [#68 Autocomplete wiki links while typing](https://github.com/NeddM/tiznal/issues/68)
+- [#74 Lock encrypted profiles after inactivity](https://github.com/NeddM/tiznal/issues/74)
+- [#47 Interactive note graph](https://github.com/NeddM/tiznal/issues/47)
+
 ### [v0.8.0 · Desktop preview](https://github.com/NeddM/tiznal/milestone/6)
 
 Validate a shared core and reproducible builds on Linux, macOS and Windows.
@@ -121,20 +130,15 @@ graph LR
 
 These proposals have no assigned release date.
 
-- [#61 Sync status and manual retry](https://github.com/NeddM/tiznal/issues/61)
-- [#62 Camera pairing](https://github.com/NeddM/tiznal/issues/62)
 - [#63 Migration assistance](https://github.com/NeddM/tiznal/issues/63)
-- [#64 Add a keyboard command palette](https://github.com/NeddM/tiznal/issues/64)
 - [#65 Create and reuse Markdown note templates](https://github.com/NeddM/tiznal/issues/65)
 - [#66 Navigate daily notes with a calendar](https://github.com/NeddM/tiznal/issues/66)
 - [#67 Support advanced local search filters and operators](https://github.com/NeddM/tiznal/issues/67)
-- [#68 Autocomplete wiki links while typing](https://github.com/NeddM/tiznal/issues/68)
 - [#69 Open notes in multiple editor tabs](https://github.com/NeddM/tiznal/issues/69)
 - [#70 Design an infinite canvas for notes and ideas](https://github.com/NeddM/tiznal/issues/70)
 - [#71 Render Mermaid diagrams in Markdown previews](https://github.com/NeddM/tiznal/issues/71)
 - [#72 Render inline and block mathematics offline](https://github.com/NeddM/tiznal/issues/72)
 - [#73 Link to specific blocks within notes](https://github.com/NeddM/tiznal/issues/73)
-- [#74 Lock encrypted profiles after inactivity](https://github.com/NeddM/tiznal/issues/74)
 - [#75 Evaluate WebAuthn for optional local vault unlock](https://github.com/NeddM/tiznal/issues/75)
 - [#76 Provide encrypted portable backups](https://github.com/NeddM/tiznal/issues/76)
 - [#77 Show a privacy-preserving device activity history](https://github.com/NeddM/tiznal/issues/77)

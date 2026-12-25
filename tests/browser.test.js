@@ -565,3 +565,41 @@ test("advanced search works offline and clearing restores all notes", async (t) 
   await p.fill("#search", "weekly -draft");
   assert.equal(await p.locator("nav button").count(), 1);
 });
+
+test("sync details retain the last confirmation across a failed upload and reset on disconnect", async (t) => {
+  const { browser } = await launch(t);
+  const p = await browser.newPage();
+  p.setDefaultTimeout(14000);
+  p.on("dialog", (d) => d.accept());
+  await p.goto(origin);
+  await p.waitForSelector("output");
+  await p.click("#sync");
+  await p.click("#create");
+  await p.waitForSelector("#invite");
+  const previous = await p.innerText("#lastSync");
+  assert.match(previous, /Last confirmed sync/);
+  await p.click("#close");
+  let blocked = true;
+  await p.route("**/devices", (route) =>
+    blocked &&
+    ["pull", "patch", "write"].includes(route.request().postDataJSON().action)
+      ? route.fulfill({ status: 503 })
+      : route.continue(),
+  );
+  await p.fill("#paper textarea", "Keep this draft");
+  await p.waitForSelector('output:has-text("Retrying")');
+  await p.click("#sync");
+  assert.equal(await p.innerText("#lastSync"), previous);
+  assert.match(await p.innerText("#syncHint"), /awaiting confirmation/);
+  blocked = false;
+  await p.click("#retrySync");
+  await p.waitForSelector('#syncMessage:has-text("Synced")');
+  assert.equal(await p.innerText("#syncHint"), "");
+  await p.click("#leave");
+  await p.waitForSelector("#create");
+  assert.equal(
+    await p.locator("#lastSync").textContent(),
+    "No confirmed sync this session",
+  );
+  assert.equal(await p.inputValue("#paper textarea"), "Keep this draft");
+});

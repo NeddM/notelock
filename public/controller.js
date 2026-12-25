@@ -7,6 +7,7 @@ export function createController({
   connect,
   report,
   onSaved,
+  onConfirmed,
   changed,
   paired,
   invalid,
@@ -122,20 +123,40 @@ export function createController({
       const sent = db;
       if (!other || !same(db, other)) await push(JSON.stringify(sent));
       if (!failed && !pending && sent === db) {
+        onConfirmed?.();
         report("✓ Synced");
         return "synced";
       }
     } catch (error) {
-      if (error.status === 413 && !joining && !failed && !pending) {
-        report("Sync size limit reached · Saved locally");
-        return;
-      }
-      if (error.status === 403 && !joining && !failed && !pending) {
-        report("Access denied · Local only");
-        return;
-      }
       if (joining) invalid();
-      else if (!failed && !pending) report("Pending · Retrying…");
+      else if (!failed && !pending) {
+        const problem = {
+          401: ["Login required", "Reload and sign in to the private server."],
+          403: [
+            "Access denied · Local only",
+            "Check device approval with the owner before reconnecting.",
+          ],
+          413: [
+            "Sync size limit reached · Saved locally",
+            "Export a backup and reduce the collection size.",
+          ],
+          429: ["Too many attempts", "Wait a minute before trying again."],
+          409: [
+            "Pending · Retrying…",
+            "The chain changed. Tiznal will merge the latest edits.",
+          ],
+        }[error.status];
+        if (problem) {
+          report(...problem);
+          if ([401, 403, 413].includes(error.status)) return;
+        } else if (globalThis.navigator?.onLine === false)
+          report("Offline · Pending", "Reconnect to resume automatic sync.");
+        else
+          report(
+            "Pending · Retrying…",
+            "Cannot confirm sync. Check your connection and server.",
+          );
+      }
       return "retry";
     } finally {
       busy = false;
